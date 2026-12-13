@@ -9,7 +9,7 @@ const courseSchema = new mongoose.Schema({
   price: { type: Number, default: 0, min: 0 },
   level: { type: String, enum: ['beginner', 'intermediate', 'advanced'], default: 'beginner' },
   status: { type: String, enum: ['draft', 'published'], default: 'draft' },
-  createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  instructorId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
   duration: String,
   learningOutcomes: [String],
   requirements: [String],

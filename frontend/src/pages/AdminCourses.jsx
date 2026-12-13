@@ -12,6 +12,7 @@ const emptyForm = {
     title: "",
     description: "",
     categoryId: "",
+    instructorId: "",
     price: "0",
     level: "beginner",
     duration: "",
@@ -30,6 +31,7 @@ function AdminCourses() {
     const location = useLocation();
     const [courses, setCourses] = useState([]);
     const [categories, setCategories] = useState([]);
+    const [instructors, setInstructors] = useState([]);
     const [pagination, setPagination] = useState({ page: 1, total: 0, totalPages: 0 });
     const [keywordInput, setKeywordInput] = useState("");
     const [filters, setFilters] = useState({ keyword: "", status: "", page: 1 });
@@ -76,11 +78,18 @@ function AdminCourses() {
         api.get("/api/admin/categories")
             .then(({ data }) => setCategories(data.data || []))
             .catch(() => setCategories([]));
+        api.get("/api/admin/instructors")
+            .then(({ data }) => setInstructors(data.data || []))
+            .catch(() => setInstructors([]));
     }, []);
 
     const openCreate = () => {
         setEditing(null);
-        setForm({ ...emptyForm, categoryId: categories[0]?._id || "" });
+        setForm({
+            ...emptyForm,
+            categoryId: categories[0]?._id || "",
+            instructorId: instructors[0]?._id || "",
+        });
         setPreview("");
         setFormError("");
         setEditing(true);
@@ -91,6 +100,7 @@ function AdminCourses() {
             title: course.title || "",
             description: course.description || "",
             categoryId: course.categoryId?._id || course.categoryId || "",
+            instructorId: course.instructor?._id || course.instructorId?._id || "",
             price: String(course.price ?? 0),
             level: course.level || "beginner",
             duration: course.duration || "",
@@ -155,6 +165,7 @@ function AdminCourses() {
             title: form.title.trim(),
             description: form.description.trim(),
             categoryId: form.categoryId,
+            instructorId: form.instructorId,
             price: Number(form.price),
             level: form.level,
             duration: form.duration.trim(),
@@ -265,7 +276,7 @@ function AdminCourses() {
                     ) : (
                         <div className="admin-table-wrap">
                             <table className="admin-course-table">
-                                <thead><tr><th>Khóa học</th><th>Danh mục</th><th>Trình độ</th><th>Học phí</th><th>Trạng thái</th><th className="admin-actions-heading">Thao tác</th></tr></thead>
+                                <thead><tr><th>Khóa học</th><th>Giảng viên</th><th>Danh mục</th><th>Trình độ</th><th>Học phí</th><th>Trạng thái</th><th className="admin-actions-heading">Thao tác</th></tr></thead>
                                 <tbody>
                                     {courses.map((course) => (
                                         <tr key={course._id}>
@@ -275,6 +286,7 @@ function AdminCourses() {
                                                     <span><strong>{course.title}</strong><small>{course.duration || "Chưa có thời lượng"}</small></span>
                                                 </div>
                                             </td>
+                                            <td>{course.instructor?.fullName || "—"}</td>
                                             <td>{course.categoryId?.name || "—"}</td>
                                             <td>{levelNames[course.level] || course.level}</td>
                                             <td>{course.price ? new Intl.NumberFormat("vi-VN").format(course.price) + " ₫" : "Miễn phí"}</td>
@@ -314,6 +326,7 @@ function AdminCourses() {
                             <div className="admin-form-grid">
                                 <label className="admin-field admin-field-wide"><span>Tên khóa học <b>*</b></span><input value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} required maxLength={160} /></label>
                                 <label className="admin-field"><span>Danh mục <b>*</b></span><select value={form.categoryId} onChange={(event) => setForm({ ...form, categoryId: event.target.value })} required disabled={!categories.length}><option value="">{categories.length ? "Chọn danh mục" : "Chưa có danh mục hoạt động"}</option>{categories.map((category) => <option value={category._id} key={category._id}>{category.name}</option>)}</select></label>
+                                <label className="admin-field"><span>Giảng viên <b>*</b></span><select value={form.instructorId} onChange={(event) => setForm({ ...form, instructorId: event.target.value })} required disabled={!instructors.length}><option value="">{instructors.length ? "Chọn giảng viên" : "Chưa có giảng viên"}</option>{instructors.map((instructor) => <option value={instructor._id} key={instructor._id}>{instructor.fullName}</option>)}</select></label>
                                 <label className="admin-field"><span>Trình độ</span><select value={form.level} onChange={(event) => setForm({ ...form, level: event.target.value })}><option value="beginner">Cơ bản</option><option value="intermediate">Trung cấp</option><option value="advanced">Nâng cao</option></select></label>
                                 <label className="admin-field"><span>Học phí (₫)</span><input type="number" min="0" step="1000" value={form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} required /></label>
                                 <label className="admin-field"><span>Thời lượng</span><input value={form.duration} onChange={(event) => setForm({ ...form, duration: event.target.value })} placeholder="Ví dụ: 12 giờ" /></label>
@@ -343,7 +356,7 @@ function AdminCourses() {
                             {formError && <div className="admin-alert" role="alert">{formError}</div>}
                             <footer className="admin-form-footer">
                                 <button type="button" className="admin-secondary-button" onClick={closeForm} disabled={saving || uploading}>Hủy</button>
-                                <button type="submit" className="admin-primary-button" disabled={saving || uploading || !categories.length}>
+                                <button type="submit" className="admin-primary-button" disabled={saving || uploading || !categories.length || !instructors.length}>
                                     {saving ? <LoaderCircle size={17} className="admin-spin" /> : <Check size={17} />}
                                     {saving ? "Đang lưu..." : "Lưu khóa học"}
                                 </button>

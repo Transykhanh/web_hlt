@@ -9,6 +9,16 @@
     }
   },
   {
+    "collection": "instructor_profiles",
+    "index": { "userId": 1 },
+    "options": { "unique": true }
+  },
+  {
+    "collection": "courses",
+    "index": { "instructorId": 1 },
+    "options": {}
+  },
+  {
     "collection": "orders",
     "index": {
       "orderCode": 1

@@ -13,7 +13,7 @@
     "price": 0,
     "level": "beginner",
     "status": "published",
-    "createdBy": {
+    "instructorId": {
       "$oid": "a10000000000000000000001"
     },
     "duration": "10 giờ",
@@ -49,7 +49,7 @@
     "price": 299000,
     "level": "intermediate",
     "status": "published",
-    "createdBy": {
+    "instructorId": {
       "$oid": "a10000000000000000000001"
     },
     "duration": "24 giờ",
@@ -84,7 +84,7 @@
     "price": 0,
     "level": "beginner",
     "status": "published",
-    "createdBy": {
+    "instructorId": {
       "$oid": "a10000000000000000000001"
     },
     "duration": "12 giờ",
@@ -119,8 +119,8 @@
     "price": 499000,
     "level": "intermediate",
     "status": "published",
-    "createdBy": {
-      "$oid": "a10000000000000000000001"
+    "instructorId": {
+      "$oid": "a10000000000000000000006"
     },
     "duration": "30 giờ",
     "isDeleted": false,
@@ -154,7 +154,7 @@
     "price": 399000,
     "level": "intermediate",
     "status": "published",
-    "createdBy": {
+    "instructorId": {
       "$oid": "a10000000000000000000001"
     },
     "duration": "22 giờ",
@@ -189,7 +189,7 @@
     "price": 249000,
     "level": "beginner",
     "status": "draft",
-    "createdBy": {
+    "instructorId": {
       "$oid": "a10000000000000000000001"
     },
     "duration": "14 giờ",

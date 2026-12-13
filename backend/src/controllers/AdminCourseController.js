@@ -1,6 +1,8 @@
 const mongoose = require("mongoose");
 const Course = require("../models/Course");
 const Category = require("../models/Category");
+const User = require("../models/User");
+const { getProfilesByUserIds, attachProfileToCourse } = require("../services/instructorService");
 
 const editableFields = [
   "title",
@@ -8,6 +10,7 @@ const editableFields = [
   "description",
   "thumbnail",
   "categoryId",
+  "instructorId",
   "price",
   "level",
   "duration",
@@ -79,6 +82,18 @@ const validateCourse = async (values, { partial = false } = {}) => {
     return "Danh mục là bắt buộc";
   }
 
+  if (Object.hasOwn(values, "instructorId")) {
+    if (!mongoose.isValidObjectId(values.instructorId)) return "instructorId không hợp lệ";
+    const instructor = await User.findOne({
+      _id: values.instructorId,
+      isInstructor: true,
+      status: "active",
+    }).select("_id");
+    if (!instructor) return "Giảng viên không tồn tại hoặc chưa được kích hoạt";
+  } else if (!partial) {
+    return "Giảng viên là bắt buộc";
+  }
+
   for (const field of ["learningOutcomes", "requirements"]) {
     if (Object.hasOwn(values, field) && (!Array.isArray(values[field]) || values[field].some((item) => typeof item !== "string"))) {
       return `${field} phải là một danh sách chuỗi`;
@@ -92,6 +107,23 @@ exports.getAdminCategories = async (req, res) => {
   try {
     const categories = await Category.find({ status: "active" }).select("name description").sort({ name: 1 });
     return res.json({ data: categories });
+  } catch (error) {
+    return handleError(res, error);
+  }
+};
+
+exports.getAdminInstructors = async (req, res) => {
+  try {
+    const instructors = await User.find({ isInstructor: true, status: "active" })
+      .select("fullName email avatar")
+      .sort({ fullName: 1 })
+      .lean();
+    const profilesMap = await getProfilesByUserIds(instructors.map((instructor) => instructor._id));
+    const data = instructors.map((instructor) => ({
+      ...instructor,
+      profile: profilesMap[instructor._id.toString()] || null,
+    }));
+    return res.json({ data });
   } catch (error) {
     return handleError(res, error);
   }
@@ -126,15 +158,17 @@ exports.getAdminCourses = async (req, res) => {
     const [courses, total] = await Promise.all([
       Course.find(filter)
         .populate("categoryId", "name")
-        .populate("createdBy", "fullName email")
+        .populate("instructorId", "fullName email avatar")
         .sort({ updatedAt: -1 })
         .skip((page - 1) * limit)
-        .limit(limit),
+        .limit(limit)
+        .lean(),
       Course.countDocuments(filter),
     ]);
 
+    const profilesMap = await getProfilesByUserIds(courses.map((course) => course.instructorId?._id));
     return res.json({
-      data: courses,
+      data: courses.map((course) => attachProfileToCourse(course, profilesMap)),
       pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
     });
   } catch (error) {
@@ -146,6 +180,7 @@ exports.getAdminCourses = async (req, res) => {
 exports.createCourse = async (req, res) => {
   try {
     const values = pickCourseFields(req.body || {});
+    values.instructorId = values.instructorId || req.user._id;
     const validationError = await validateCourse(values);
     if (validationError) return res.status(400).json({ message: validationError });
 
@@ -153,9 +188,11 @@ exports.createCourse = async (req, res) => {
     values.slug = await makeUniqueSlug(slugSource);
     if (Object.hasOwn(values, "price")) values.price = Number(values.price);
 
-    const course = await Course.create({ ...values, createdBy: req.user._id });
+    const course = await Course.create(values);
     await course.populate("categoryId", "name");
-    return res.status(201).json({ message: "Tạo khóa học thành công", data: course });
+    await course.populate("instructorId", "fullName email avatar");
+    const profilesMap = await getProfilesByUserIds([course.instructorId?._id]);
+    return res.status(201).json({ message: "Tạo khóa học thành công", data: attachProfileToCourse(course, profilesMap) });
   } catch (error) {
     return handleError(res, error);
   }
@@ -189,7 +226,9 @@ exports.updateCourse = async (req, res) => {
     Object.assign(course, values);
     await course.save();
     await course.populate("categoryId", "name");
-    return res.json({ message: "Cập nhật khóa học thành công", data: course });
+    await course.populate("instructorId", "fullName email avatar");
+    const profilesMap = await getProfilesByUserIds([course.instructorId?._id]);
+    return res.json({ message: "Cập nhật khóa học thành công", data: attachProfileToCourse(course, profilesMap) });
   } catch (error) {
     return handleError(res, error);
   }
@@ -213,7 +252,9 @@ exports.updateCourseStatus = async (req, res) => {
     ).populate("categoryId", "name");
 
     if (!course) return res.status(404).json({ message: "Không tìm thấy khóa học" });
-    return res.json({ message: "Cập nhật trạng thái thành công", data: course });
+    await course.populate("instructorId", "fullName email avatar");
+    const profilesMap = await getProfilesByUserIds([course.instructorId?._id]);
+    return res.json({ message: "Cập nhật trạng thái thành công", data: attachProfileToCourse(course, profilesMap) });
   } catch (error) {
     return handleError(res, error);
   }

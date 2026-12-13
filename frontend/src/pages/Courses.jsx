@@ -56,7 +56,8 @@ function Courses() {
     }, [page, level, free, searchParams]);
 
     useEffect(() => {
-        loadCourses();
+        const timer = window.setTimeout(() => { void loadCourses(); }, 0);
+        return () => window.clearTimeout(timer);
     }, [loadCourses]);
 
     const updateFilters = (updates) => {
@@ -160,7 +161,8 @@ function Courses() {
                 ) : (
                     <div className="course-grid">
                         {courses.map((course) => (
-                            <article className="course-card" key={course._id || course.slug}>
+                            <Link to={`/courses/${course._id}`} key={course._id || course.slug}>
+                                <article className="course-card">
                                 <div className="course-thumbnail">
                                     {course.thumbnail ? (
                                         <img src={course.thumbnail} alt="" loading="lazy" />
@@ -175,12 +177,16 @@ function Courses() {
                                         {course.duration && <span><Clock3 size={14} aria-hidden="true" />{course.duration}</span>}
                                     </div>
                                     <h2>{course.title}</h2>
+                                    {course.instructor?.fullName && (
+                                        <p className="course-instructor-name">Giảng viên: {course.instructor.fullName}</p>
+                                    )}
                                     <div className="course-card-bottom">
                                         <span className={`course-price${course.price ? "" : " is-free"}`}>{formatPrice(course.price)}</span>
                                         <span className="course-students"><Users size={15} aria-hidden="true" />{course.studentCount || 0}</span>
                                     </div>
                                 </div>
                             </article>
+                            </Link>
                         ))}
                     </div>
                 )}

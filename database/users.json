@@ -7,6 +7,7 @@
     "email": "admin@codelearn.vn",
     "password": "$2b$10$YtC/v1oJ19gQoD8aAkuI/.qccgBxx7sV2OWXZOM8fR4vfGdlPrcmy",
     "role": "admin",
+    "isInstructor": true,
     "status": "active",
     "avatar": "/images/avatars/user-1.png",
     "lastLoginAt": {
@@ -98,5 +99,20 @@
     "updatedAt": {
       "$date": "2026-10-01T03:00:00.000Z"
     }
+  },
+  {
+    "_id": {
+      "$oid": "a10000000000000000000006"
+    },
+    "fullName": "Nguyễn Thị Giảng",
+    "email": "giang.nguyen@codelearn.vn",
+    "password": "$2b$10$YtC/v1oJ19gQoD8aAkuI/.qccgBxx7sV2OWXZOM8fR4vfGdlPrcmy",
+    "role": "student",
+    "isInstructor": true,
+    "status": "active",
+    "avatar": "/images/avatars/user-6.png",
+    "lastLoginAt": null,
+    "createdAt": { "$date": "2026-10-01T03:00:00.000Z" },
+    "updatedAt": { "$date": "2026-10-01T03:00:00.000Z" }
   }
 ]
