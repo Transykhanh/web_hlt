@@ -109,3 +109,22 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+:root {
+  color-scheme: light;
+  color: #1b1f23;
+  background: #fff;
+  font-family: "Be Vietnam Pro", "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  letter-spacing: normal;
+}
+
+body { min-width: 320px; }
+
+#root {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  border: 0;
+  text-align: left;
+}

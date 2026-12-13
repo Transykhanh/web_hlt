@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, BookOpen, Clock3, Search, Users } from "lucide-react";
 import api from "../services/api";
+import SiteHeader from "../components/SiteHeader";
+import SiteFooter from "../components/SiteFooter";
 import "./Courses.css";
 
 const PAGE_SIZE = 9;
@@ -32,6 +34,7 @@ function Courses() {
     const page = Math.max(Number(searchParams.get("page")) || 1, 1);
     const level = searchParams.get("level") || "";
     const free = searchParams.get("free") || "";
+    const categoryId = searchParams.get("categoryId") || "";
 
     const loadCourses = useCallback(async () => {
         setLoading(true);
@@ -43,6 +46,7 @@ function Courses() {
             if (query) params.keyword = query;
             if (level) params.level = level;
             if (free) params.free = free;
+            if (categoryId) params.categoryId = categoryId;
 
             const response = await api.get("/api/courses", { params });
             setCourses(Array.isArray(response.data?.data) ? response.data.data : []);
@@ -53,7 +57,7 @@ function Courses() {
         } finally {
             setLoading(false);
         }
-    }, [page, level, free, searchParams]);
+    }, [page, level, free, categoryId, searchParams]);
 
     useEffect(() => {
         const timer = window.setTimeout(() => { void loadCourses(); }, 0);
@@ -85,16 +89,7 @@ function Courses() {
 
     return (
         <div className="courses-page">
-            <header className="courses-nav">
-                <Link className="courses-brand" to="/" aria-label="Học Code, trang chủ">
-                    &lt;học_code<span>/</span>&gt;
-                </Link>
-                <nav className="courses-nav-links" aria-label="Điều hướng chính">
-                    <Link to="/">Trang chủ</Link>
-                    <Link className="is-active" to="/courses" aria-current="page">Khóa học</Link>
-                </nav>
-                <Link className="courses-login-link" to="/login">Đăng nhập</Link>
-            </header>
+            <SiteHeader />
 
             <main className="courses-content">
                 <section className="courses-heading">
@@ -203,7 +198,7 @@ function Courses() {
                     </nav>
                 )}
             </main>
-            <footer className="courses-footer">© {new Date().getFullYear()} học_code. Học một chút mỗi ngày.</footer>
+            <SiteFooter />
         </div>
     );
 }
