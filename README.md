@@ -1,71 +1,130 @@
 # Website Học Lập Trình (web_hlt)
 
-Backend API cho website học lập trình, xây dựng bằng Node.js, Express và MongoDB. Dự án hiện cung cấp API trang chủ và xác thực tài khoản; dữ liệu mẫu MongoDB nằm trong thư mục `database/`.
+Website học lập trình gồm frontend React, backend REST API và MongoDB. Docker Compose chạy cả ba service trong cùng một network; Nginx phục vụ frontend và chuyển tiếp các request `/api` và `/auth` tới backend.
 
 ## Công nghệ
 
-- Node.js và npm
-- Express 5, Mongoose
-- MongoDB
-- `dotenv` để đọc cấu hình môi trường
+- Frontend: React 19, Vite, React Router, Axios, Lucide
+- Backend: Node.js 20, Express 5, Mongoose, JWT, bcrypt
+- Database: MongoDB 7
+- Container: Docker Compose, Nginx
 
 ## Yêu cầu
 
-Cài đặt Node.js (kèm npm) và chạy MongoDB trên máy hoặc chuẩn bị một MongoDB connection string. Nếu dùng MongoDB Atlas, hãy tạo database và cho phép máy của bạn kết nối trong phần Network Access.
+- Docker Desktop hoặc Docker Engine có Docker Compose
+- Git (nếu clone dự án)
 
-## Chạy dự án lần đầu
+## Chạy bằng Docker Compose
 
-1. Clone repository và vào thư mục dự án:
+Từ thư mục gốc dự án, tạo file `.env` nếu chưa có:
 
-   ```bash
-   git clone https://github.com/Transykhanh/web_hlt.git
-   cd web_hlt
-   ```
+```env
+JWT_SECRET=thay-bang-chuoi-bi-mat-dai-va-ngau-nhien
+```
 
-2. Tạo file `backend/.env` (không đưa file này lên GitHub):
+Compose đọc giá trị này để cấu hình JWT cho backend. Nếu bỏ trống, cấu hình hiện tại dùng giá trị mặc định `change-me-in-production`; hãy đặt secret riêng trước khi sử dụng nghiêm túc.
 
-   ```env
-   PORT=3000
-   MONGO_URI=mongodb://127.0.0.1:27017/learncode
-   ```
-
-   Thay `MONGO_URI` bằng connection string của MongoDB nếu không chạy MongoDB cục bộ.
-
-3. Cài dependencies và khởi động backend:
-
-   ```bash
-   cd backend
-   npm install
-   npm run dev
-   ```
-
-   Chạy `npm start` thay cho `npm run dev` khi muốn khởi động không dùng nodemon.
-
-4. Kiểm tra server tại <http://localhost:3000/>. Kết quả mong đợi là JSON báo API đang hoạt động. Backend kết nối MongoDB khi khởi động; cần cấu hình `MONGO_URI` hợp lệ trước khi chạy.
-
-## Cập nhật dự án sau khi đã clone (pull)
-
-Mở terminal tại thư mục `web_hlt`:
+Build image và khởi động các service:
 
 ```bash
-git pull origin main
+docker compose up --build -d
+```
+
+Mở frontend tại <http://localhost:5173>. Backend và MongoDB chỉ được expose trong network nội bộ Compose; frontend gọi API qua Nginx proxy cùng origin. Compose chờ MongoDB healthy trước khi khởi động backend. Dữ liệu MongoDB được lưu trong named volume `mongo_data` và vẫn còn sau khi dừng/xóa container.
+
+Các lệnh thường dùng (chạy từ thư mục gốc):
+
+```bash
+docker compose ps
+docker compose logs -f
+docker compose logs -f backend
+docker compose down
+```
+
+Sau khi thay đổi mã nguồn hoặc Dockerfile, build lại bằng `docker compose up --build -d`. `docker compose down` dừng và xóa container/network nhưng giữ dữ liệu volume. `docker compose down -v` còn xóa volume MongoDB và toàn bộ dữ liệu đã lưu.
+
+### Nạp dữ liệu mẫu vào MongoDB trong Docker
+
+MongoDB Tools không được cài trong image MongoDB mặc định. Có thể chép từng file seed vào container rồi gọi `mongoimport`. Ví dụ nạp collection courses:
+
+```bash
+docker compose cp database/courses.json mongo:/tmp/courses.json
+docker compose exec mongo mongoimport --db learncode --collection courses --file /tmp/courses.json --jsonArray
+```
+
+Lặp lại cho các file/collection khác theo danh sách trong [`database/db.md`](database/db.md). Thêm `--drop` chỉ khi muốn xóa collection hiện tại trước khi import. Dữ liệu mẫu và tài khoản demo chỉ dành cho môi trường phát triển.
+
+## Chạy không dùng Docker (phát triển)
+
+Yêu cầu Node.js/npm và MongoDB cục bộ hoặc MongoDB connection string.
+
+Tạo `backend/.env`:
+
+```env
+PORT=3000
+MONGO_URI=mongodb://127.0.0.1:27017/learncode
+JWT_SECRET=thay-bang-chuoi-bi-mat-dai-va-ngau-nhien
+```
+
+Chạy backend trong một terminal:
+
+```bash
 cd backend
 npm install
 npm run dev
 ```
 
-`npm install` giúp đồng bộ dependencies nếu phiên bản mới có thay đổi. Giữ file `backend/.env` trên máy cá nhân; Git bỏ qua file này.
+Tạo `frontend/.env` để frontend gọi backend cục bộ:
+
+```env
+VITE_API_URL=http://localhost:3000
+```
+
+Chạy frontend trong terminal khác:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Mở địa chỉ Vite hiển thị trong terminal (thường là <http://localhost:5173>). Nếu thay đổi file `.env`, hãy khởi động lại tiến trình tương ứng.
 
 ## API hiện có
 
+Khi chạy Docker, gửi request qua `http://localhost:5173`. Khi chạy backend trực tiếp, dùng `http://localhost:3000`.
+
 | Method | Endpoint | Mô tả |
 |---|---|---|
-| `GET` | `/` | Kiểm tra trạng thái API |
+| `GET` | `/` | Kiểm tra trạng thái API (backend trực tiếp) |
 | `GET` | `/api/home` | Lấy dữ liệu trang chủ |
+| `GET` | `/api/courses` | Danh sách khóa học đã xuất bản; tìm kiếm, lọc và phân trang |
 | `POST` | `/auth/register` | Đăng ký tài khoản |
-| `POST` | `/auth/login` | Đăng nhập |
+| `POST` | `/auth/login` | Đăng nhập và nhận JWT |
+| `PUT` | `/auth/change-password` | Đổi mật khẩu; yêu cầu JWT |
 
-Các endpoint đăng ký và đăng nhập nhận JSON. Ví dụ:
+### Tham số danh sách khóa học
+
+`GET /api/courses` hỗ trợ các query parameter:
+
+| Tham số | Ví dụ | Mô tả |
+|---|---|---|
+| `keyword` | `keyword=javascript` | Tìm theo tiêu đề khóa học |
+| `categoryId` | `categoryId=<ObjectId>` | Lọc theo ObjectId danh mục |
+| `level` | `level=beginner` | `beginner`, `intermediate` hoặc `advanced` |
+| `free` | `free=true` | `true` chỉ khóa miễn phí; `false` chỉ khóa có phí |
+| `page` | `page=2` | Trang, mặc định `1` |
+| `limit` | `limit=9` | Số khóa mỗi trang, mặc định `9`, tối đa `50` |
+
+Ví dụ:
+
+```text
+GET /api/courses?keyword=javascript&level=beginner&page=1&limit=9
+```
+
+API chỉ trả khóa có `status: "published"` và `isDeleted: false`. Response chứa `data` và `pagination` với `page`, `limit`, `total`, `totalPages`.
+
+Đăng ký/đăng nhập nhận JSON, ví dụ:
 
 ```json
 {
@@ -74,46 +133,43 @@ Các endpoint đăng ký và đăng nhập nhận JSON. Ví dụ:
 }
 ```
 
-## Dữ liệu mẫu MongoDB (tùy chọn)
+Đăng nhập trả JWT trong trường `token`. Gửi token khi đổi mật khẩu bằng header:
 
-Các file JSON seed và mô tả dữ liệu nằm trong `database/`. Nếu đã cài MongoDB Database Tools (`mongoimport`), từ thư mục `database` có thể import dữ liệu vào database `learncode`:
-
-```bash
-MONGO_URI="mongodb://127.0.0.1:27017/learncode" ./import.sh
+```text
+Authorization: Bearer <token>
 ```
 
-Trong Windows PowerShell có thể chạy từng collection, ví dụ:
+## Scripts frontend
 
-```powershell
-mongoimport --uri "mongodb://127.0.0.1:27017/learncode" --collection courses --file courses.json --jsonArray --drop
-```
+Chạy trong thư mục `frontend`:
 
-Chạy lệnh tương tự cho các file collection khác trong `database/`. Tùy chọn `--drop` xóa collection hiện tại trước khi import; chỉ dùng trên database phù hợp. Chi tiết dữ liệu mẫu và tài khoản demo được ghi trong [`database/db.md`](database/db.md). Tài khoản và mật khẩu trong seed chỉ dành cho môi trường demo.
+| Lệnh | Tác dụng |
+|---|---|
+| `npm run dev` | Chạy Vite ở chế độ phát triển |
+| `npm run build` | Build production vào `dist/` |
+| `npm run preview` | Xem thử bản build |
+| `npm run lint` | Kiểm tra frontend bằng ESLint |
 
-## Cấu trúc thư mục
+Backend có `npm run dev` (nodemon) và `npm start`.
+
+## Cấu trúc dự án
 
 ```text
 web_hlt/
+├── docker-compose.yml
+├── .env                     # JWT secret cho Compose, không commit
 ├── backend/
-│   ├── src/
-│   │   ├── config/       # Kết nối MongoDB
-│   │   ├── controllers/  # Xử lý nghiệp vụ API
-│   │   ├── models/       # Mongoose models
-│   │   └── routes/       # Khai báo endpoint
-│   ├── .env              # Cấu hình cục bộ, không commit
-│   ├── package.json
-│   └── server.js
-└── database/             # JSON seed và hướng dẫn dữ liệu
+│   ├── Dockerfile
+│   └── src/                  # config, controllers, middlewares, models, routes
+├── frontend/
+│   ├── Dockerfile            # Vite build và Nginx runtime
+│   ├── nginx.conf            # SPA fallback và proxy API
+│   └── src/                  # React pages và API service
+└── database/                 # JSON seed và hướng dẫn dữ liệu
 ```
 
-## Đưa thay đổi lên GitHub
+## Lưu ý bảo mật
 
-Sau khi cập nhật mã nguồn, từ thư mục dự án:
-
-```bash
-git add .
-git commit -m "Mô tả thay đổi"
-git push origin main
-```
-
-Không commit `backend/.env` hoặc `backend/node_modules/`. File `.gitignore` trong backend đã loại trừ các mục này.
+- Không commit file `.env`, thông tin đăng nhập hoặc secret.
+- Thay `JWT_SECRET` mặc định bằng chuỗi ngẫu nhiên dài, khó đoán.
+- Tài khoản và mật khẩu trong dữ liệu seed chỉ dành cho môi trường demo.
