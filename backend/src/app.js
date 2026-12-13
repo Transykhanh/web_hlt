@@ -7,12 +7,14 @@ const app = express();
 const HomeRoutes = require('./routes/HomeRoutes');
 const AuthRoutes = require('./routes/AuthRoutes');
 const CourseRouters = require('./routes/CourseRouters');
+const UploadRoutes = require('./routes/upload');
 
 // Middleware
 app.use(cors());
 app.use(express.json());
 app.use('/api', HomeRoutes);
 app.use('/api', CourseRouters);
+app.use('/api/upload', UploadRoutes);
 app.use("/auth", AuthRoutes);
 
 // API kiểm tra

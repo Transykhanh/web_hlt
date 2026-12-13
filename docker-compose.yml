@@ -14,6 +14,8 @@ services:
   backend:
     build:
       context: ./backend
+    env_file:
+      - ./backend/.env
     container_name: web_hlt-backend
     restart: unless-stopped
     depends_on:
