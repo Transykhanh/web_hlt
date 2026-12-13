@@ -5,6 +5,8 @@ import Register from "./pages/Register";
 import Course from "./pages/Courses";
 import CourseDetail from "./pages/CourseDetail";
 import AdminCourses from "./pages/AdminCourses";
+import Checkout from "./pages/Checkout";
+import Learn from "./pages/Learn";
 
 function App() {
     return (
@@ -15,6 +17,8 @@ function App() {
                 <Route path="/register" element={<Register />} />
                 <Route path="/courses" element={<Course />} />
                 <Route path="/courses/:id" element={<CourseDetail />} />
+                <Route path="/checkout/:id" element={<Checkout />} />
+                <Route path="/learn/:courseId" element={<Learn />} />
                 <Route path="/admin/courses" element={<AdminCourses />} />
             </Routes>
         </BrowserRouter>
