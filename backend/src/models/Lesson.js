@@ -1,0 +1,20 @@
+const mongoose = require('mongoose');
+
+const lessonSchema = new mongoose.Schema({
+  courseId: { type: mongoose.Schema.Types.ObjectId, ref: 'Course', required: true, index: true },
+  chapterId: { type: mongoose.Schema.Types.ObjectId, ref: 'Chapter', required: true, index: true },
+  title: { type: String, required: true, trim: true },
+  content: String,
+  videoUrl: String,
+  codeExample: String,
+  attachments: [{
+    name: String,
+    url: String,
+  }],
+  isPreview: { type: Boolean, default: false },
+  order: { type: Number, default: 0 },
+}, { timestamps: true });
+
+lessonSchema.index({ courseId: 1, chapterId: 1, order: 1 });
+
+module.exports = mongoose.model('Lesson', lessonSchema);

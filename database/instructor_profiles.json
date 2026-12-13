@@ -1,0 +1,34 @@
+[
+  {
+    "_id": { "$oid": "a10000000000000000000001" },
+    "userId": { "$oid": "a10000000000000000000001" },
+    "bio": "Quản trị viên hệ thống kiêm giảng viên lập trình web.",
+    "expertise": ["HTML/CSS", "JavaScript", "Node.js", "MongoDB", "React"],
+    "socialLinks": {
+      "website": "https://codelearn.vn",
+      "linkedin": "",
+      "github": ""
+    },
+    "totalStudents": 5,
+    "totalCourses": 5,
+    "averageRating": 4.6,
+    "createdAt": { "$date": "2026-10-01T03:00:00.000Z" },
+    "updatedAt": { "$date": "2026-11-20T03:00:00.000Z" }
+  },
+  {
+    "_id": { "$oid": "a10000000000000000000006" },
+    "userId": { "$oid": "a10000000000000000000006" },
+    "bio": "Giảng viên Frontend, tập trung vào React và JavaScript hiện đại.",
+    "expertise": ["React", "TypeScript", "CSS", "JavaScript"],
+    "socialLinks": {
+      "website": "",
+      "linkedin": "",
+      "github": ""
+    },
+    "totalStudents": 1,
+    "totalCourses": 1,
+    "averageRating": 4.8,
+    "createdAt": { "$date": "2026-10-01T03:00:00.000Z" },
+    "updatedAt": { "$date": "2026-11-20T03:00:00.000Z" }
+  }
+]

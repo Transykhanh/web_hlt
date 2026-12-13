@@ -10,6 +10,7 @@ router.get('/courses/:id', getCourseById);
 
 router.use('/admin/courses', authMiddleware, adminMiddleware);
 router.get('/admin/categories', authMiddleware, adminMiddleware, adminController.getAdminCategories);
+router.get('/admin/instructors', authMiddleware, adminMiddleware, adminController.getAdminInstructors);
 router.get('/admin/courses', adminController.getAdminCourses);
 router.post('/admin/courses', adminController.createCourse);
 router.put('/admin/courses/:id', adminController.updateCourse);

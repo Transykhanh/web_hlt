@@ -1,6 +1,14 @@
 const mongoose = require('mongoose');
 const Course = require('../models/Course');
+const Chapter = require('../models/Chapter');
+const Lesson = require('../models/Lesson');
+const Review = require('../models/Review');
+const Enrollment = require('../models/Enrollment');
+const LessonProgress = require('../models/LessonProgress');
+const Quiz = require('../models/Quiz');
 require('../models/Category'); // đăng ký model để populate hoạt động
+require('../models/User'); // đăng ký model User để populate instructor
+const { getProfilesByUserIds, attachProfileToCourse } = require('../services/instructorService');
 
 // GET /api/courses?keyword=&categoryId=&level=&free=&page=&limit=
 exports.getCourses = async (req, res) => {
@@ -31,16 +39,21 @@ exports.getCourses = async (req, res) => {
 
     const [courses, total] = await Promise.all([
       Course.find(filter)
-        .select('title slug thumbnail price level duration studentCount categoryId')
+        .select('title slug thumbnail price level duration studentCount categoryId instructorId')
         .populate('categoryId', 'name')
+        .populate('instructorId', 'fullName email avatar')
         .sort({ createdAt: -1 })
         .skip((page - 1) * limit)
-        .limit(limit),
+        .limit(limit)
+        .lean(),
       Course.countDocuments(filter)
     ]);
 
+    const profilesMap = await getProfilesByUserIds(courses.map((course) => course.instructorId?._id));
+    const coursesWithInstructor = courses.map((course) => attachProfileToCourse(course, profilesMap));
+
     res.json({
-      data: courses,
+      data: coursesWithInstructor,
       pagination: { page, limit, total, totalPages: Math.ceil(total / limit) }
     });
   } catch (err) {
@@ -62,15 +75,134 @@ exports.getCourseById = async (req, res) => {
       isDeleted: false,
     })
       .populate('categoryId', 'name description')
+      .populate('instructorId', 'fullName email avatar isInstructor')
       .select(
-        'title slug description thumbnail categoryId price level duration learningOutcomes requirements studentCount createdAt updatedAt'
-      );
+        'title slug description thumbnail categoryId instructorId price level duration learningOutcomes requirements studentCount createdAt updatedAt'
+      )
+      .lean();
 
     if (!course) {
       return res.status(404).json({ message: 'Không tìm thấy khóa học' });
     }
 
-    return res.json({ data: course });
+    // 1. Lấy danh sách chương kèm bài học (sắp xếp theo order)
+    const chapters = await Chapter.find({ courseId: course._id })
+      .sort({ order: 1, createdAt: 1 })
+      .lean();
+
+    const chapterIds = chapters.map((ch) => ch._id);
+    const lessons = await Lesson.find({ chapterId: { $in: chapterIds }, courseId: course._id })
+      .sort({ order: 1, createdAt: 1 })
+      .lean();
+
+    // Gom bài học theo chapterId
+    const lessonsByChapter = {};
+    lessons.forEach((lesson) => {
+      const cid = lesson.chapterId.toString();
+      if (!lessonsByChapter[cid]) lessonsByChapter[cid] = [];
+      lessonsByChapter[cid].push(lesson);
+    });
+
+    const chaptersWithLessons = chapters.map((chapter) => ({
+      ...chapter,
+      lessons: lessonsByChapter[chapter._id.toString()] || [],
+    }));
+
+    // 2. Lấy đánh giá của khóa học
+    const reviews = await Review.find({ courseId: course._id, status: 'visible' })
+      .sort({ createdAt: -1 })
+      .limit(6)
+      .populate('userId', 'fullName avatar')
+      .lean();
+
+    const allReviews = await Review.find({ courseId: course._id, status: 'visible' }).lean();
+    const totalReviews = allReviews.length;
+    const averageRating =
+      totalReviews > 0
+        ? (allReviews.reduce((sum, r) => sum + r.rating, 0) / totalReviews).toFixed(1)
+        : 0;
+
+    const ratingDistribution = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+    allReviews.forEach((r) => {
+      ratingDistribution[r.rating] = (ratingDistribution[r.rating] || 0) + 1;
+    });
+
+    // 3. Lấy quiz của khóa học
+    const quiz = await Quiz.findOne({ courseId: course._id })
+      .select('title description passScore timeLimit maxAttempts')
+      .lean();
+
+    // 4. Kiểm tra trạng thái đăng ký của user hiện tại (nếu có auth)
+    let enrollmentInfo = null;
+    if (req.user) {
+      const enrollment = await Enrollment.findOne({
+        userId: req.user._id,
+        courseId: course._id,
+      }).lean();
+
+      if (enrollment) {
+        const totalLessons = await Lesson.countDocuments({ courseId: course._id });
+        const completedLessons = await LessonProgress.countDocuments({
+          userId: req.user._id,
+          courseId: course._id,
+          completed: true,
+        });
+
+        enrollmentInfo = {
+          isEnrolled: true,
+          status: enrollment.status,
+          completedAt: enrollment.completedAt,
+          progress: totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0,
+          completedLessons,
+          totalLessons,
+        };
+      } else {
+        enrollmentInfo = { isEnrolled: false };
+      }
+    }
+
+    return res.json({
+      data: {
+        ...course,
+        instructor: course.instructorId
+          ? {
+              _id: course.instructorId._id,
+              fullName: course.instructorId.fullName,
+              email: course.instructorId.email,
+              avatar: course.instructorId.avatar,
+              isInstructor: course.instructorId.isInstructor,
+            }
+          : null,
+        chapters: chaptersWithLessons,
+        reviews: {
+          averageRating: Number(averageRating),
+          totalReviews,
+          ratingDistribution,
+          recentReviews: reviews.map((r) => ({
+            _id: r._id,
+            user: {
+              _id: r.userId._id,
+              fullName: r.userId.fullName,
+              avatar: r.userId.avatar,
+            },
+            rating: r.rating,
+            comment: r.comment,
+            createdAt: r.createdAt,
+          })),
+        },
+        quiz: quiz
+          ? {
+              _id: quiz._id,
+              title: quiz.title,
+              description: quiz.description,
+              passScore: quiz.passScore,
+              timeLimit: quiz.timeLimit,
+              maxAttempts: quiz.maxAttempts,
+            }
+          : null,
+        enrollment: enrollmentInfo,
+      },
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: 'Lỗi máy chủ' });
