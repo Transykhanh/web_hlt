@@ -8,6 +8,8 @@ const HomeRoutes = require('./routes/HomeRoutes');
 const AuthRoutes = require('./routes/AuthRoutes');
 const CourseRouters = require('./routes/CourseRouters');
 const UploadRoutes = require('./routes/upload');
+const EnrollmentRoutes = require('./routes/enrollment');
+const OrderRoutes = require('./routes/order');
 
 // Middleware
 app.use(cors());
@@ -16,6 +18,8 @@ app.use('/api', HomeRoutes);
 app.use('/api', CourseRouters);
 app.use('/api/upload', UploadRoutes);
 app.use("/auth", AuthRoutes);
+app.use('/api/enrollments', EnrollmentRoutes);
+app.use('/api/orders', OrderRoutes);
 
 // API kiểm tra
 app.get('/', (req, res) => {

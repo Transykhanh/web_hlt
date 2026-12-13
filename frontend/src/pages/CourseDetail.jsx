@@ -9,9 +9,9 @@ import {
     Users,
     Play,
     Lock,
-    CheckCircle2,
 } from "lucide-react";
 import api from "../services/api";
+import EnrollButton from "../components/EnrollButton";
 import "./CourseDetail.css";
 
 const levelLabels = {
@@ -197,43 +197,7 @@ function CourseDetail() {
                     </div>
 
                     <div className="course-detail-actions">
-                        {course.enrollment?.isEnrolled ? (
-                            course.enrollment.status === "completed" ? (
-                                <button className="course-detail-btn course-detail-btn-success" disabled>
-                                    <CheckCircle2 size={18} /> Đã hoàn thành
-                                </button>
-                            ) : (
-                                <>
-                                    <button className="course-detail-btn course-detail-btn-primary" onClick={() => navigate(`/courses/${id}/learn`)}>
-                                        Vào học
-                                    </button>
-                                    {course.enrollment.progress > 0 && (
-                                        <>
-                                            <div className="course-detail-progress">
-                                                <div
-                                                    className="course-detail-progress-bar"
-                                                    style={{ width: `${course.enrollment.progress}%` }}
-                                                />
-                                            </div>
-                                            <span className="course-detail-progress-text">
-                                                {course.enrollment.progress}% đã hoàn thành
-                                            </span>
-                                        </>
-                                    )}
-                                </>
-                            )
-                        ) : (
-                            <>
-                                <button className="course-detail-btn course-detail-btn-primary" onClick={() => navigate(`/courses/${id}/enroll`)}>
-                                    Đăng ký học
-                                </button>
-                                {course.price > 0 && (
-                                    <button className="course-detail-btn course-detail-btn-outline" onClick={() => navigate(`/courses/${id}/enroll`)}>
-                                        Mua khóa học
-                                    </button>
-                                )}
-                            </>
-                        )}
+                        <EnrollButton course={course} />
                     </div>
                 </div>
 
@@ -446,13 +410,6 @@ function CourseDetail() {
                 )}
 
                 {/* Nút đăng ký lại ở cuối trang */}
-                {course.price > 0 && !course.enrollment?.isEnrolled && (
-                    <div className="course-detail-section course-detail-footer-cta">
-                        <button className="course-detail-btn course-detail-btn-primary course-detail-btn-wide" onClick={() => navigate(`/courses/${id}/enroll`)}>
-                            Đăng ký học ngay
-                        </button>
-                    </div>
-                )}
             </div>
 
             <div className="course-detail-footer">
