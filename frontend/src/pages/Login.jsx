@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import api from "../services/api";
 import "./Login.css";
 
 function Login() {
     const navigate = useNavigate();
+    const location = useLocation();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
@@ -18,16 +19,21 @@ function Login() {
         setError("");
         setLoading(true);
 
+        // Read the submitted form controls directly so browser autofill is included,
+        // even when it did not trigger React's onChange handler.
+        const formData = new FormData(e.currentTarget);
+        const submittedEmail = String(formData.get("email") || "").trim().toLowerCase();
+        const submittedPassword = String(formData.get("password") || "");
+
         try {
             const response = await api.post("/auth/login", {
-                email,
-                password,
+                email: submittedEmail,
+                password: submittedPassword,
             });
 
-            console.log("Login response:", response.data);
-
-            // Chuyển về trang Home
-            navigate("/");
+            localStorage.setItem("token", response.data.token);
+            const destination = location.state?.from;
+            navigate(destination ? `${destination.pathname}${destination.search || ""}` : "/", { replace: true });
         } catch (err) {
             setError(
                 err.response?.data?.message ||
@@ -79,8 +85,11 @@ function Login() {
                         <label htmlFor="email">Email</label>
                         <input
                             id="email"
+                            name="email"
                             type="email"
                             autoComplete="email"
+                            autoCapitalize="none"
+                            spellCheck={false}
                             placeholder="ten@email.com"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
@@ -94,6 +103,7 @@ function Login() {
                         <div className="password-wrapper">
                             <input
                                 id="password"
+                                name="password"
                                 type={showPassword ? "text" : "password"}
                                 autoComplete="current-password"
                                 placeholder="Nhập mật khẩu"

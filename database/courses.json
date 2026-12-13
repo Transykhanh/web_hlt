@@ -6,7 +6,7 @@
     "title": "HTML & CSS cơ bản",
     "description": "Học cách xây dựng giao diện trang web đầu tiên với HTML5 và CSS3.",
     "slug": "html-va-css-co-ban",
-    "thumbnail": "/images/courses/course-1.jpg",
+    "thumbnail": "https://res.cloudinary.com/tfem3t9i/image/upload/v1797165627/a1.jpg",
     "categoryId": {
       "$oid": "a20000000000000000000001"
     },
