@@ -48,3 +48,31 @@ exports.getCourses = async (req, res) => {
     res.status(500).json({ message: 'Lỗi máy chủ' });
   }
 };
+
+// GET /api/courses/:id
+exports.getCourseById = async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: 'ID khóa học không hợp lệ' });
+    }
+
+    const course = await Course.findOne({
+      _id: req.params.id,
+      status: 'published',
+      isDeleted: false,
+    })
+      .populate('categoryId', 'name description')
+      .select(
+        'title slug description thumbnail categoryId price level duration learningOutcomes requirements studentCount createdAt updatedAt'
+      );
+
+    if (!course) {
+      return res.status(404).json({ message: 'Không tìm thấy khóa học' });
+    }
+
+    return res.json({ data: course });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Lỗi máy chủ' });
+  }
+};
