@@ -5,6 +5,10 @@ const Chapter = require('../models/Chapter');
 const Lesson = require('../models/Lesson');
 const InstructorProfile = require('../models/InstructorProfile');
 const Order = require('../models/Order');
+const Enrollment = require('../models/Enrollment');
+const LessonProgress = require('../models/LessonProgress');
+const Review = require('../models/Review');
+const User = require('../models/User');
 
 const fields = ['title', 'description', 'thumbnail', 'categoryId', 'price', 'level', 'duration', 'learningOutcomes', 'requirements'];
 const slugify = (value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'khoa-hoc';
@@ -172,6 +176,72 @@ exports.getStats = async (req, res) => {
     const courses = await Course.find({ instructorId: req.user._id, isDeleted: false }).select('status studentCount').lean();
     const revenue = await Order.aggregate([{ $match: { courseId: { $in: courses.map((c) => c._id) }, status: 'paid' } }, { $group: { _id: null, total: { $sum: '$amount' } } }]);
     return res.json({ data: { totalCourses: courses.length, published: courses.filter((c) => c.status === 'published').length, pending: courses.filter((c) => c.status === 'pending').length, students: courses.reduce((sum, c) => sum + (c.studentCount || 0), 0), revenue: revenue[0]?.total || 0 } });
+  } catch (err) { return error(res, err); }
+};
+
+exports.getDashboard = async (req, res) => {
+  try {
+    const instructorId = req.user._id;
+    const courses = await Course.find({ instructorId, isDeleted: false }).populate('categoryId', 'name').sort({ updatedAt: -1 }).lean();
+    const courseIds = courses.map((course) => course._id);
+    const now = new Date();
+    const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const chartStart = new Date(dayStart); chartStart.setUTCDate(chartStart.getUTCDate() - 29);
+    const priorStart = new Date(chartStart); priorStart.setUTCDate(priorStart.getUTCDate() - 30);
+    const staleDraftBefore = new Date(Date.now() - 7 * 86400000);
+    const [enrollmentCount, uniqueStudents, paidRows, reviewStats, enrollmentRows, lessonRows, courseRatings, recentEnrollments, recentReviews, profile, progressRows] = await Promise.all([
+      Enrollment.countDocuments({ courseId: { $in: courseIds }, status: { $in: ['active', 'completed'] } }),
+      Enrollment.distinct('userId', { courseId: { $in: courseIds }, status: { $in: ['active', 'completed'] } }),
+      Order.aggregate([
+        { $match: { courseId: { $in: courseIds }, status: 'paid', $or: [{ paidAt: { $gte: monthStart } }, { paidAt: null, createdAt: { $gte: monthStart } }] } },
+        { $group: { _id: null, total: { $sum: '$amount' } } },
+      ]),
+      Review.aggregate([{ $match: { courseId: { $in: courseIds }, status: 'visible' } }, { $group: { _id: null, average: { $avg: '$rating' }, count: { $sum: 1 } } }]),
+      Enrollment.aggregate([
+        { $match: { courseId: { $in: courseIds }, status: { $in: ['active', 'completed'] }, enrolledAt: { $gte: priorStart, $lt: new Date(dayStart.getTime() + 86400000) } } },
+        { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$enrolledAt' } }, count: { $sum: 1 } } },
+      ]),
+      Lesson.aggregate([{ $match: { courseId: { $in: courseIds }, isHidden: { $ne: true } } }, { $group: { _id: '$courseId', count: { $sum: 1 } } }]),
+      Review.aggregate([{ $match: { courseId: { $in: courseIds }, status: 'visible' } }, { $group: { _id: '$courseId', average: { $avg: '$rating' }, count: { $sum: 1 } } }]),
+      Enrollment.find({ courseId: { $in: courseIds }, status: { $in: ['active', 'completed'] } }).populate('userId', 'fullName avatar').populate('courseId', 'title').sort({ enrolledAt: -1 }).limit(5).lean(),
+      Review.find({ courseId: { $in: courseIds }, status: 'visible' }).populate('userId', 'fullName avatar').populate('courseId', 'title').sort({ createdAt: -1 }).limit(5).lean(),
+      require('../models/InstructorProfile').findOne({ userId: instructorId }).lean(),
+      LessonProgress.aggregate([{ $match: { courseId: { $in: courseIds }, completed: true } }, { $group: { _id: { userId: '$userId', courseId: '$courseId' }, completed: { $sum: 1 } } }]),
+    ]);
+    const lessonCountMap = new Map(lessonRows.map((row) => [row._id.toString(), row.count]));
+    const ratingMap = new Map(courseRatings.map((row) => [row._id.toString(), row]));
+    const instructorCourses = courses.map((course) => ({ ...course, lessonCount: lessonCountMap.get(course._id.toString()) || 0, averageRating: ratingMap.get(course._id.toString())?.average || 0, reviewCount: ratingMap.get(course._id.toString())?.count || 0 }));
+    const chartMap = new Map(enrollmentRows.map((row) => [row._id, row.count]));
+    const enrollmentsChart = Array.from({ length: 30 }, (_value, index) => {
+      const date = new Date(dayStart); date.setUTCDate(date.getUTCDate() - (29 - index));
+      const key = date.toISOString().slice(0, 10);
+      return { date: key, enrollments: chartMap.get(key) || 0 };
+    });
+    const currentThirty = enrollmentsChart.reduce((sum, row) => sum + row.enrollments, 0);
+    const previousThirty = enrollmentRows.filter((row) => row._id >= priorStart.toISOString().slice(0, 10) && row._id < chartStart.toISOString().slice(0, 10)).reduce((sum, row) => sum + row.count, 0);
+    const growthPercent = previousThirty ? Math.round((currentThirty - previousThirty) / previousThirty * 100) : currentThirty ? 100 : 0;
+    const statusCounts = { published: 0, pending: 0, draft: 0, rejected: 0 };
+    courses.forEach((course) => { statusCounts[course.status] = (statusCounts[course.status] || 0) + 1; });
+    const progressMap = new Map(progressRows.map((row) => [`${row._id.userId}:${row._id.courseId}`, row.completed]));
+    const recentStudents = recentEnrollments.filter((enrollment) => enrollment.userId && enrollment.courseId).map((enrollment) => {
+      const totalLessons = lessonCountMap.get(enrollment.courseId._id.toString()) || 0;
+      const completedLessons = progressMap.get(`${enrollment.userId._id}:${enrollment.courseId._id}`) || 0;
+      return { _id: enrollment._id, user: enrollment.userId, course: enrollment.courseId, enrolledAt: enrollment.enrolledAt, completedLessons, totalLessons, percent: totalLessons ? Math.min(100, Math.round(completedLessons / totalLessons * 100)) : 0 };
+    });
+    const needsAttention = courses.filter((course) => course.status === 'pending' || course.status === 'rejected' || (course.status === 'draft' && new Date(course.updatedAt) < staleDraftBefore)).map((course) => ({ type: course.status, courseId: course._id, title: course.title, reviewNote: course.reviewNote, submittedAt: course.submittedAt, updatedAt: course.updatedAt })).slice(0, 6);
+    const notices = courses.filter((course) => course.status === 'rejected' || (course.status === 'published' && course.reviewedAt && new Date(course.reviewedAt) >= staleDraftBefore)).map((course) => ({ courseId: course._id, title: course.title, status: course.status, reviewedAt: course.reviewedAt, reviewNote: course.reviewNote })).slice(0, 8);
+    return res.json({ data: {
+      stats: { totalCourses: courses.length, ...statusCounts, totalStudents: uniqueStudents.length || enrollmentCount, monthlyRevenue: paidRows[0]?.total || 0, averageRating: reviewStats[0]?.average || 0, totalReviews: reviewStats[0]?.count || 0 },
+      needsAttention,
+      enrollmentsChart,
+      enrollmentGrowthPercent: growthPercent,
+      courses: instructorCourses,
+      recentStudents,
+      recentReviews,
+      notifications: notices,
+      profile: { fullName: req.user.fullName, avatar: req.user.avatar, bio: profile?.bio || '', expertise: profile?.expertise || [], socialLinks: profile?.socialLinks || {} },
+    } });
   } catch (err) { return error(res, err); }
 };
 
