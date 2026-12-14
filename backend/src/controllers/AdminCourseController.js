@@ -70,8 +70,8 @@ const validateCourse = async (values, { partial = false } = {}) => {
     return "Trình độ không hợp lệ";
   }
 
-  if (Object.hasOwn(values, "status") && !["draft", "published"].includes(values.status)) {
-    return "Trạng thái phải là draft hoặc published";
+  if (Object.hasOwn(values, "status") && !["draft", "pending", "published", "rejected"].includes(values.status)) {
+    return "Trạng thái khóa học không hợp lệ";
   }
 
   if (Object.hasOwn(values, "categoryId")) {
@@ -148,7 +148,7 @@ exports.getAdminCourses = async (req, res) => {
     const filter = {};
 
     if (req.query.includeDeleted !== "true") filter.isDeleted = false;
-    if (["draft", "published"].includes(req.query.status)) filter.status = req.query.status;
+    if (["draft", "pending", "published", "rejected"].includes(req.query.status)) filter.status = req.query.status;
     if (["beginner", "intermediate", "advanced"].includes(req.query.level)) filter.level = req.query.level;
     if (req.query.keyword?.trim()) {
       const safeKeyword = req.query.keyword.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

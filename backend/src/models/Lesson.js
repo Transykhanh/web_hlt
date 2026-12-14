@@ -12,6 +12,9 @@ const lessonSchema = new mongoose.Schema({
     url: String,
   }],
   isPreview: { type: Boolean, default: false },
+  isNewlyAdded: { type: Boolean, default: false },
+  isHidden: { type: Boolean, default: false },
+  addedAt: { type: Date, default: Date.now },
   order: { type: Number, default: 0 },
 }, { timestamps: true });
 

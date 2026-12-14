@@ -91,7 +91,7 @@ exports.getCourseById = async (req, res) => {
       .lean();
 
     const chapterIds = chapters.map((ch) => ch._id);
-    const lessons = await Lesson.find({ chapterId: { $in: chapterIds }, courseId: course._id })
+    const lessons = await Lesson.find({ chapterId: { $in: chapterIds }, courseId: course._id, isHidden: { $ne: true } })
       .sort({ order: 1, createdAt: 1 })
       .lean();
 

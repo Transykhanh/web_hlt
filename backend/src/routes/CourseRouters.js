@@ -4,16 +4,32 @@ const getCourseById = require('../controllers/CourseController').getCourseById;
 const adminController = require('../controllers/AdminCourseController');
 const authMiddleware = require('../middlewares/AuthMiddleware');
 const adminMiddleware = require('../middlewares/AdminMiddleware');
+const requireInstructor = require('../middlewares/requireInstructor');
+const instructorController = require('../controllers/InstructorCourseController');
+const adminDashboardController = require('../controllers/AdminDashboardController');
 
 router.get('/courses', getCourses);
 router.get('/courses/:id', getCourseById);
 
+router.get('/instructor/categories', authMiddleware, requireInstructor, instructorController.getCategories);
+router.get('/instructor/courses', authMiddleware, requireInstructor, instructorController.listCourses);
+router.get('/instructor/courses/:id', authMiddleware, requireInstructor, instructorController.getCourse);
+router.post('/instructor/courses', authMiddleware, requireInstructor, instructorController.createCourse);
+router.put('/instructor/courses/:id', authMiddleware, requireInstructor, instructorController.updateCourse);
+router.delete('/instructor/courses/:id', authMiddleware, requireInstructor, instructorController.deleteCourse);
+router.post('/instructor/courses/:id/submit', authMiddleware, requireInstructor, instructorController.submitCourse);
+router.post('/instructor/courses/:id/withdraw', authMiddleware, requireInstructor, instructorController.withdrawCourse);
+router.post('/instructor/courses/:id/chapters', authMiddleware, requireInstructor, instructorController.addChapter);
+router.post('/instructor/courses/:id/lessons', authMiddleware, requireInstructor, instructorController.addLesson);
+router.get('/instructor/stats', authMiddleware, requireInstructor, instructorController.getStats);
+
+router.get('/admin/dashboard', authMiddleware, adminMiddleware, adminDashboardController.getDashboard);
 router.use('/admin/courses', authMiddleware, adminMiddleware);
+router.get('/admin/courses/pending', authMiddleware, adminMiddleware, instructorController.pendingCourses);
+router.post('/admin/courses/:id/:action', authMiddleware, adminMiddleware, instructorController.reviewCourse);
 router.get('/admin/categories', authMiddleware, adminMiddleware, adminController.getAdminCategories);
 router.get('/admin/instructors', authMiddleware, adminMiddleware, adminController.getAdminInstructors);
 router.get('/admin/courses', adminController.getAdminCourses);
-router.post('/admin/courses', adminController.createCourse);
-router.put('/admin/courses/:id', adminController.updateCourse);
 router.patch('/admin/courses/:id/status', adminController.updateCourseStatus);
 router.delete('/admin/courses/:id', adminController.deleteCourse);
 
