@@ -24,8 +24,9 @@ function App() {
                     <Route path="/courses" element={<Course />} />
                     <Route path="/courses/:id" element={<CourseDetail />} />
                     <Route path="/checkout/:id" element={<Checkout />} />
-                    <Route path="/learn/:courseId" element={<Learn />} />
                 </Route>
+                <Route path="/learn/:courseId" element={<Learn />} />
+                <Route path="/learn/:courseId/lesson/:lessonId" element={<Learn />} />
                 <Route path="/admin" element={<AdminLayout />}>
                     <Route index element={<Navigate to="dashboard" replace />} />
                     <Route path="dashboard" element={<AdminDashboard />} />

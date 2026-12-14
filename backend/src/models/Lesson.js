@@ -7,11 +7,13 @@ const lessonSchema = new mongoose.Schema({
   content: String,
   videoUrl: String,
   codeExample: String,
+  duration: { type: Number, default: 0, min: 0 },
   attachments: [{
     name: String,
     url: String,
   }],
   isPreview: { type: Boolean, default: false },
+  isNew: { type: Boolean, default: false },
   isNewlyAdded: { type: Boolean, default: false },
   isHidden: { type: Boolean, default: false },
   addedAt: { type: Date, default: Date.now },
