@@ -149,7 +149,7 @@ exports.getCourseById = async (req, res) => {
         });
 
         enrollmentInfo = {
-          isEnrolled: true,
+          isEnrolled: ['active', 'completed'].includes(enrollment.status),
           status: enrollment.status,
           completedAt: enrollment.completedAt,
           progress: totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0,
