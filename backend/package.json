@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "migrate:instructors": "node src/scripts/migrateInstructorProfiles.js"
+    "migrate:instructors": "node src/scripts/migrateInstructorProfiles.js",
+    "migrate:course-review-fields": "node src/scripts/migrateCourseReviewFields.js"
   },
   "keywords": [],
   "author": "",

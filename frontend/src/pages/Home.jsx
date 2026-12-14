@@ -5,8 +5,6 @@ import {
   Code2, Database, GraduationCap, Laptop, Star, Users,
 } from "lucide-react";
 import api from "../services/api";
-import SiteHeader from "../components/SiteHeader";
-import SiteFooter from "../components/SiteFooter";
 import "./Home.css";
 
 const emptyHome = { stats: {}, categories: [], featuredCourses: [], instructors: [], reviews: [] };
@@ -92,8 +90,6 @@ function Home() {
   const { stats = {}, categories = [], featuredCourses = [], instructors = [], reviews = [] } = homeData;
   return (
     <div className="home-page">
-      <SiteHeader />
-
       <main>
         <section className="home-hero">
           <div className="home-container home-hero-grid">
@@ -172,7 +168,6 @@ function Home() {
         <section className="home-final-cta"><div className="home-container home-final-cta-inner"><div><span>BẠN CÓ THỂ BẮT ĐẦU NGAY HÔM NAY</span><h2>Sẵn sàng viết dòng code đầu tiên?</h2><p>Đăng ký miễn phí và chọn khóa học phù hợp với bạn.</p></div><Link className="home-button home-button-cta" to="/register">Tạo tài khoản miễn phí <ArrowRight size={17} /></Link><div className="home-cta-decoration" aria-hidden="true">&#123; &#125;</div></div></section>
       </main>
 
-      <SiteFooter />
     </div>
   );
 }

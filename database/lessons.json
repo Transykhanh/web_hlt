@@ -20,7 +20,12 @@
       }
     ],
     "isPreview": true,
-    "order": 1
+    "order": 1,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -43,7 +48,12 @@
       }
     ],
     "isPreview": false,
-    "order": 2
+    "order": 2,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -66,7 +76,12 @@
       }
     ],
     "isPreview": false,
-    "order": 3
+    "order": 3,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -89,7 +104,12 @@
       }
     ],
     "isPreview": false,
-    "order": 1
+    "order": 1,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -112,7 +132,12 @@
       }
     ],
     "isPreview": false,
-    "order": 2
+    "order": 2,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -135,7 +160,12 @@
       }
     ],
     "isPreview": false,
-    "order": 3
+    "order": 3,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -158,7 +188,12 @@
       }
     ],
     "isPreview": true,
-    "order": 1
+    "order": 1,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -181,7 +216,12 @@
       }
     ],
     "isPreview": false,
-    "order": 2
+    "order": 2,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -204,7 +244,12 @@
       }
     ],
     "isPreview": false,
-    "order": 3
+    "order": 3,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -227,7 +272,12 @@
       }
     ],
     "isPreview": false,
-    "order": 1
+    "order": 1,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -250,7 +300,12 @@
       }
     ],
     "isPreview": false,
-    "order": 2
+    "order": 2,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -273,7 +328,12 @@
       }
     ],
     "isPreview": false,
-    "order": 3
+    "order": 3,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -296,7 +356,12 @@
       }
     ],
     "isPreview": true,
-    "order": 1
+    "order": 1,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -319,7 +384,12 @@
       }
     ],
     "isPreview": false,
-    "order": 2
+    "order": 2,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -342,7 +412,12 @@
       }
     ],
     "isPreview": false,
-    "order": 3
+    "order": 3,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -365,7 +440,12 @@
       }
     ],
     "isPreview": false,
-    "order": 1
+    "order": 1,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -388,7 +468,12 @@
       }
     ],
     "isPreview": false,
-    "order": 2
+    "order": 2,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -411,7 +496,12 @@
       }
     ],
     "isPreview": false,
-    "order": 3
+    "order": 3,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -434,7 +524,12 @@
       }
     ],
     "isPreview": true,
-    "order": 1
+    "order": 1,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -457,7 +552,12 @@
       }
     ],
     "isPreview": false,
-    "order": 2
+    "order": 2,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -480,7 +580,12 @@
       }
     ],
     "isPreview": false,
-    "order": 3
+    "order": 3,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -503,7 +608,12 @@
       }
     ],
     "isPreview": false,
-    "order": 1
+    "order": 1,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -526,7 +636,12 @@
       }
     ],
     "isPreview": false,
-    "order": 2
+    "order": 2,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -549,7 +664,12 @@
       }
     ],
     "isPreview": false,
-    "order": 3
+    "order": 3,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -572,7 +692,12 @@
       }
     ],
     "isPreview": true,
-    "order": 1
+    "order": 1,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -595,7 +720,12 @@
       }
     ],
     "isPreview": false,
-    "order": 2
+    "order": 2,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -618,7 +748,12 @@
       }
     ],
     "isPreview": false,
-    "order": 3
+    "order": 3,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -641,7 +776,12 @@
       }
     ],
     "isPreview": false,
-    "order": 1
+    "order": 1,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -664,7 +804,12 @@
       }
     ],
     "isPreview": false,
-    "order": 2
+    "order": 2,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -687,7 +832,12 @@
       }
     ],
     "isPreview": false,
-    "order": 3
+    "order": 3,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -710,7 +860,12 @@
       }
     ],
     "isPreview": true,
-    "order": 1
+    "order": 1,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -733,7 +888,12 @@
       }
     ],
     "isPreview": false,
-    "order": 2
+    "order": 2,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   },
   {
     "_id": {
@@ -756,6 +916,11 @@
       }
     ],
     "isPreview": false,
-    "order": 3
+    "order": 3,
+    "isNewlyAdded": false,
+    "isHidden": false,
+    "addedAt": {
+      "$date": "2026-10-05T03:00:00.000Z"
+    }
   }
 ]

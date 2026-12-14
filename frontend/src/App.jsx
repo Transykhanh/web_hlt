@@ -1,4 +1,6 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import StudentLayout from "./components/StudentLayout";
+import AdminLayout from "./components/AdminLayout";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -7,19 +9,30 @@ import CourseDetail from "./pages/CourseDetail";
 import AdminCourses from "./pages/AdminCourses";
 import Checkout from "./pages/Checkout";
 import Learn from "./pages/Learn";
+import InstructorDashboard from "./pages/InstructorDashboard";
+import AdminPendingCourses from "./pages/AdminPendingCourses";
+import AdminDashboard from "./pages/AdminDashboard";
 
 function App() {
     return (
         <BrowserRouter>
             <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
-                <Route path="/courses" element={<Course />} />
-                <Route path="/courses/:id" element={<CourseDetail />} />
-                <Route path="/checkout/:id" element={<Checkout />} />
-                <Route path="/learn/:courseId" element={<Learn />} />
-                <Route path="/admin/courses" element={<AdminCourses />} />
+                <Route element={<StudentLayout />}>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/register" element={<Register />} />
+                    <Route path="/courses" element={<Course />} />
+                    <Route path="/courses/:id" element={<CourseDetail />} />
+                    <Route path="/checkout/:id" element={<Checkout />} />
+                    <Route path="/learn/:courseId" element={<Learn />} />
+                </Route>
+                <Route path="/admin" element={<AdminLayout />}>
+                    <Route index element={<Navigate to="dashboard" replace />} />
+                    <Route path="dashboard" element={<AdminDashboard />} />
+                    <Route path="courses" element={<AdminCourses />} />
+                    <Route path="courses/pending" element={<AdminPendingCourses />} />
+                </Route>
+                <Route path="/instructor/dashboard" element={<InstructorDashboard />} />
             </Routes>
         </BrowserRouter>
     );

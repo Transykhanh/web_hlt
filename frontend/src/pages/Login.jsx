@@ -32,6 +32,7 @@ function Login() {
             });
 
             localStorage.setItem("token", response.data.token);
+            window.dispatchEvent(new Event("authchange"));
             const redirect = new URLSearchParams(location.search).get("redirect");
             const destination = location.state?.from;
             navigate(redirect || (destination ? `${destination.pathname}${destination.search || ""}` : "/"), { replace: true });

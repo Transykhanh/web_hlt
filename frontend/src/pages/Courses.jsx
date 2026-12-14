@@ -2,8 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, BookOpen, Clock3, Search, Users } from "lucide-react";
 import api from "../services/api";
-import SiteHeader from "../components/SiteHeader";
-import SiteFooter from "../components/SiteFooter";
 import "./Courses.css";
 
 const PAGE_SIZE = 9;
@@ -89,8 +87,6 @@ function Courses() {
 
     return (
         <div className="courses-page">
-            <SiteHeader />
-
             <main className="courses-content">
                 <section className="courses-heading">
                     <p className="courses-eyebrow">HỌC THEO LỘ TRÌNH CỦA BẠN</p>
@@ -198,7 +194,6 @@ function Courses() {
                     </nav>
                 )}
             </main>
-            <SiteFooter />
         </div>
     );
 }

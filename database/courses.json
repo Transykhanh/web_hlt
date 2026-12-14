@@ -33,7 +33,12 @@
     },
     "updatedAt": {
       "$date": "2026-10-05T03:00:00.000Z"
-    }
+    },
+    "reviewNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "submittedAt": null,
+    "hasPendingChanges": false
   },
   {
     "_id": {
@@ -68,7 +73,12 @@
     },
     "updatedAt": {
       "$date": "2026-10-05T03:00:00.000Z"
-    }
+    },
+    "reviewNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "submittedAt": null,
+    "hasPendingChanges": false
   },
   {
     "_id": {
@@ -103,7 +113,12 @@
     },
     "updatedAt": {
       "$date": "2026-10-05T03:00:00.000Z"
-    }
+    },
+    "reviewNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "submittedAt": null,
+    "hasPendingChanges": false
   },
   {
     "_id": {
@@ -138,7 +153,12 @@
     },
     "updatedAt": {
       "$date": "2026-10-05T03:00:00.000Z"
-    }
+    },
+    "reviewNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "submittedAt": null,
+    "hasPendingChanges": false
   },
   {
     "_id": {
@@ -173,7 +193,12 @@
     },
     "updatedAt": {
       "$date": "2026-10-05T03:00:00.000Z"
-    }
+    },
+    "reviewNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "submittedAt": null,
+    "hasPendingChanges": false
   },
   {
     "_id": {
@@ -208,6 +233,11 @@
     },
     "updatedAt": {
       "$date": "2026-10-05T03:00:00.000Z"
-    }
+    },
+    "reviewNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "submittedAt": null,
+    "hasPendingChanges": false
   }
 ]

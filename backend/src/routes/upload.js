@@ -2,7 +2,6 @@ const express = require("express");
 const multer = require("multer");
 const cloudinary = require("../config/cloudinary");
 const authMiddleware = require("../middlewares/AuthMiddleware");
-const adminMiddleware = require("../middlewares/AdminMiddleware");
 
 const router = express.Router();
 const upload = multer({
@@ -16,7 +15,10 @@ const upload = multer({
   },
 });
 
-router.post("/course-thumbnail", authMiddleware, adminMiddleware, upload.single("image"), async (req, res) => {
+router.post("/course-thumbnail", authMiddleware, (req, res, next) => {
+  if (req.user?.role === "admin" || req.user?.isInstructor) return next();
+  return res.status(403).json({ message: "Chỉ giảng viên hoặc admin mới được tải ảnh khóa học lên." });
+}, upload.single("image"), async (req, res) => {
   if (!req.file) return res.status(400).json({ message: "Chưa chọn ảnh" });
 
   try {
