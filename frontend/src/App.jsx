@@ -12,6 +12,7 @@ import Learn from "./pages/Learn";
 import InstructorDashboard from "./pages/InstructorDashboard";
 import AdminPendingCourses from "./pages/AdminPendingCourses";
 import AdminDashboard from "./pages/AdminDashboard";
+import MyCourses from "./pages/MyCourses";
 
 function App() {
     return (
@@ -22,6 +23,7 @@ function App() {
                     <Route path="/login" element={<Login />} />
                     <Route path="/register" element={<Register />} />
                     <Route path="/courses" element={<Course />} />
+                    <Route path="/my-courses" element={<MyCourses />} />
                     <Route path="/courses/:id" element={<CourseDetail />} />
                     <Route path="/checkout/:id" element={<Checkout />} />
                 </Route>
