@@ -121,18 +121,49 @@ exports.addLesson = async (req, res) => {
   try {
     const course = await ownedCourse(req, res); if (!course) return;
     if (!['draft', 'rejected', 'published'].includes(course.status)) return res.status(409).json({ message: 'Không thể thêm bài khi khóa đang chờ duyệt.' });
-    const { chapterId, title, content, videoUrl, codeExample } = req.body || {};
+    const { chapterId, title, content, videoUrl, codeExample, attachments, isPreview, isHidden, order: requestedOrder, duration, quiz } = req.body || {};
     if (!mongoose.isValidObjectId(chapterId) || !title?.trim()) return res.status(400).json({ message: 'Chương và tên bài học là bắt buộc.' });
     const chapter = await Chapter.findOne({ _id: chapterId, courseId: course._id });
     if (!chapter) return res.status(404).json({ message: 'Không tìm thấy chương trong khóa học.' });
-    const order = await Lesson.countDocuments({ courseId: course._id, chapterId });
+    const lastLesson = await Lesson.findOne({ courseId: course._id, chapterId }).sort({ order: -1 }).select('order').lean();
+    const order = requestedOrder === undefined || requestedOrder === '' ? (lastLesson?.order || 0) + 1 : Number(requestedOrder);
+    if (!Number.isInteger(order) || order < 1) return res.status(400).json({ message: 'Thứ tự bài học phải là số nguyên từ 1 trở lên.' });
+    const durationMinutes = duration === undefined || duration === '' ? 0 : Number(duration);
+    if (!Number.isFinite(durationMinutes) || durationMinutes < 0) return res.status(400).json({ message: 'Thời lượng phải là số phút không âm.' });
+    const safeAttachments = Array.isArray(attachments) ? attachments.filter((item) => item && typeof item.name === 'string' && typeof item.url === 'string' && item.name.trim() && item.url.trim()).map((item) => ({ name: item.name.trim(), url: item.url.trim() })) : [];
     const isNewlyAdded = course.status === 'published';
-    const lesson = await Lesson.create({ courseId: course._id, chapterId, title: title.trim(), content, videoUrl, codeExample, order, isNewlyAdded, addedAt: new Date() });
+    if (quiz?.enabled) {
+      const passScore = Number(quiz.passScore ?? 60), timeLimit = Number(quiz.timeLimit ?? 0), maxAttempts = Number(quiz.maxAttempts ?? 3);
+      if (!Number.isFinite(passScore) || passScore < 0 || passScore > 100 || !Number.isFinite(timeLimit) || timeLimit < 0 || !Number.isInteger(maxAttempts) || maxAttempts < 1) return res.status(400).json({ message: 'Invalid quiz settings.' });
+    }
+    if (quiz?.enabled && !quiz.title?.trim()) return res.status(400).json({ message: 'Tên bài kiểm tra là bắt buộc.' });
+    if (lastLesson && order <= lastLesson.order) await Lesson.updateMany({ courseId: course._id, chapterId, order: { $gte: order } }, { $inc: { order: 1 } });
+    const lesson = await Lesson.create({ courseId: course._id, chapterId, title: title.trim(), content, videoUrl, codeExample, attachments: safeAttachments, isPreview: Boolean(isPreview), isHidden: Boolean(isHidden), duration: durationMinutes, order, isNew: isNewlyAdded, isNewlyAdded, addedAt: new Date() });
+    if (quiz?.enabled) {
+      const passScore = Number(quiz.passScore ?? 60), timeLimit = Number(quiz.timeLimit ?? 0), maxAttempts = Number(quiz.maxAttempts ?? 3);
+      if (!Number.isFinite(passScore) || passScore < 0 || passScore > 100 || !Number.isFinite(timeLimit) || timeLimit < 0 || !Number.isInteger(maxAttempts) || maxAttempts < 1) {
+        await Lesson.deleteOne({ _id: lesson._id });
+        return res.status(400).json({ message: 'Thông số bài kiểm tra không hợp lệ.' });
+      }
+      await Quiz.findOneAndUpdate({ lessonId: lesson._id }, { $set: { courseId: course._id, chapterId, lessonId: lesson._id, title: quiz.title.trim(), description: quiz.description || '', passScore, timeLimit: timeLimit || undefined, maxAttempts } }, { upsert: true, new: true, runValidators: true });
+    }
     if (isNewlyAdded) {
       course.hasPendingChanges = true;
       await course.save();
     }
     return res.status(201).json({ data: lesson });
+  } catch (err) { return error(res, err); }
+};
+
+exports.updateLesson = async (req, res) => {
+  try {
+    const course = await ownedCourse(req, res); if (!course) return;
+    if (!['draft', 'rejected', 'published'].includes(course.status)) return res.status(409).json({ message: 'Không thể cập nhật bài học khi khóa đang chờ duyệt.' });
+    if (!mongoose.isValidObjectId(req.params.lessonId)) return res.status(400).json({ message: 'ID bài học không hợp lệ.' });
+    if (typeof req.body?.isHidden !== 'boolean') return res.status(400).json({ message: 'Trạng thái ẩn bài học không hợp lệ.' });
+    const lesson = await Lesson.findOneAndUpdate({ _id: req.params.lessonId, courseId: course._id }, { $set: { isHidden: req.body.isHidden } }, { new: true, runValidators: true });
+    if (!lesson) return res.status(404).json({ message: 'Không tìm thấy bài học.' });
+    return res.json({ data: lesson });
   } catch (err) { return error(res, err); }
 };
 

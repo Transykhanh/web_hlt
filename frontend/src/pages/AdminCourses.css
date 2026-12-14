@@ -161,3 +161,4 @@
     .admin-primary-button, .admin-spin { transition: none; animation-duration: 2s; }
 }
 .admin-header-actions{display:flex;align-items:center;gap:10px}
+.admin-course-review-flag{display:inline-flex!important;width:max-content;margin-top:4px;padding:3px 6px;border-radius:5px;background:#fff3df;color:#94620d!important;font-size:9px!important;font-weight:700}

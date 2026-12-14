@@ -14,6 +14,16 @@ const upload = multer({
     callback(null, true);
   },
 });
+const documentUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 25 * 1024 * 1024 },
+  fileFilter: (req, file, callback) => {
+    const ext = require('path').extname(file.originalname || '').toLowerCase();
+    const allowed = new Set(['.pdf', '.ppt', '.pptx', '.doc', '.docx', '.xls', '.xlsx', '.zip', '.rar', '.7z', '.txt', '.md', '.js', '.html', '.css', '.json', '.sql']);
+    if (!allowed.has(ext)) return callback(new Error('INVALID_DOCUMENT_TYPE'));
+    callback(null, true);
+  },
+});
 
 router.post("/course-thumbnail", authMiddleware, (req, res, next) => {
   if (req.user?.role === "admin" || req.user?.isInstructor) return next();
@@ -41,13 +51,36 @@ router.post("/course-thumbnail", authMiddleware, (req, res, next) => {
   }
 });
 
+router.post('/lesson-material', authMiddleware, (req, res, next) => {
+  if (req.user?.role === 'admin' || req.user?.isInstructor) return next();
+  return res.status(403).json({ message: 'Chỉ giảng viên mới được tải tài liệu bài học lên.' });
+}, documentUpload.single('file'), async (req, res) => {
+  if (!req.file) return res.status(400).json({ message: 'Bạn chưa chọn tài liệu.' });
+  try {
+    const result = await new Promise((resolve, reject) => {
+      const stream = cloudinary.uploader.upload_stream(
+        { folder: 'web_hlt/lesson-materials', resource_type: 'raw', use_filename: true, unique_filename: true },
+        (error, uploaded) => (error ? reject(error) : resolve(uploaded)),
+      );
+      stream.end(req.file.buffer);
+    });
+    const filename = req.file.originalname.replace(/[\\/]/g, '_').replace(/[^\w.-]/g, '_');
+    const downloadUrl = result.secure_url.replace('/raw/upload/', `/raw/upload/fl_attachment:${filename}/`);
+    return res.json({ name: req.file.originalname, url: downloadUrl, downloadUrl, publicId: result.public_id, bytes: result.bytes });
+  } catch (error) {
+    console.error('Cloudinary document upload failed:', error.message, error.http_code || error.name);
+    return res.status(502).json({ message: 'Không thể tải tài liệu lên Cloudinary.', code: error.http_code || error.name });
+  }
+});
+
 router.use((error, req, res, next) => {
   if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") {
-    return res.status(400).json({ message: "Ảnh không được vượt quá 5 MB" });
+    return res.status(400).json({ message: "Ảnh tối đa 5 MB; tài liệu tối đa 25 MB." });
   }
   if (error.message === "INVALID_IMAGE_TYPE") {
     return res.status(400).json({ message: "Chỉ chấp nhận tệp ảnh" });
   }
+  if (error.message === 'INVALID_DOCUMENT_TYPE') return res.status(400).json({ message: 'Định dạng tài liệu chưa được hỗ trợ.' });
   return next(error);
 });
 

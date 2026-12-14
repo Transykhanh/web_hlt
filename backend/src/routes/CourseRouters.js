@@ -7,9 +7,15 @@ const adminMiddleware = require('../middlewares/AdminMiddleware');
 const requireInstructor = require('../middlewares/requireInstructor');
 const instructorController = require('../controllers/InstructorCourseController');
 const adminDashboardController = require('../controllers/AdminDashboardController');
+const learningController = require('../controllers/LearningController');
 
 router.get('/courses', getCourses);
+router.get('/courses/:id/learn', authMiddleware, learningController.getCourseLearningData);
 router.get('/courses/:id', getCourseById);
+router.get('/lessons/:lessonId/content', authMiddleware, learningController.getLessonContent);
+router.post('/lesson-progress/touch', authMiddleware, learningController.touchLesson);
+router.post('/lesson-progress', authMiddleware, learningController.completeLesson);
+router.get('/quizzes/:quizId', authMiddleware, learningController.getLessonQuiz);
 
 router.get('/instructor/categories', authMiddleware, requireInstructor, instructorController.getCategories);
 router.get('/instructor/courses', authMiddleware, requireInstructor, instructorController.listCourses);
@@ -21,6 +27,7 @@ router.post('/instructor/courses/:id/submit', authMiddleware, requireInstructor,
 router.post('/instructor/courses/:id/withdraw', authMiddleware, requireInstructor, instructorController.withdrawCourse);
 router.post('/instructor/courses/:id/chapters', authMiddleware, requireInstructor, instructorController.addChapter);
 router.post('/instructor/courses/:id/lessons', authMiddleware, requireInstructor, instructorController.addLesson);
+router.patch('/instructor/courses/:id/lessons/:lessonId', authMiddleware, requireInstructor, instructorController.updateLesson);
 router.get('/instructor/stats', authMiddleware, requireInstructor, instructorController.getStats);
 
 router.get('/admin/dashboard', authMiddleware, adminMiddleware, adminDashboardController.getDashboard);
