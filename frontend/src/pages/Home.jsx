@@ -128,7 +128,7 @@ function Home() {
             <div className="home-section-heading"><div><span className="home-section-kicker">CHỌN LỘ TRÌNH CỦA BẠN</span><h2>Khóa học nổi bật</h2><p>Những khóa học giúp bạn bắt đầu và tiến xa hơn.</p></div><Link className="home-text-link" to="/courses">Xem tất cả khóa học <ArrowRight size={16} /></Link></div>
             {loading ? <div className="home-course-grid">{[1, 2, 3].map((item) => <div className="home-course-skeleton" key={item} />)}</div> : (
               <div className="home-course-grid">
-                {featuredCourses.map((course) => <article className="home-course-card" key={course._id}>
+                {featuredCourses.slice(0, 3).map((course) => <article className="home-course-card" key={course._id}>
                   <Link className="home-course-image-link" to={`/courses/${course._id}`} aria-label={`Xem khóa học ${course.title}`}>
                     {course.thumbnail ? <img src={course.thumbnail} alt="" loading="lazy" /> : <span className="home-course-placeholder"><Code2 size={42} /></span>}
                     <span className={`home-price-badge${course.price ? " is-paid" : ""}`}>{formatPrice(course.price)}</span>

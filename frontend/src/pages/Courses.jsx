@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, BookOpen, Clock3, Search, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Clock3, Search, UserRound, Users } from "lucide-react";
 import api from "../services/api";
 import "./Courses.css";
 
-const PAGE_SIZE = 9;
+const PAGE_SIZE = 6;
 
 const levelLabels = {
     beginner: "Cơ bản",
@@ -88,6 +88,12 @@ function Courses() {
     return (
         <div className="courses-page">
             <main className="courses-content">
+                <section className="courses-heading">
+                    <p className="courses-eyebrow">KHÁM PHÁ KHÓA HỌC</p>
+                    <h1>Học lập trình theo lộ trình</h1>
+                    <p className="courses-intro">Chọn khóa phù hợp với trình độ của bạn và bắt đầu ngay hôm nay.</p>
+                </section>
+
                 <section className="courses-toolbar" aria-label="Tìm và lọc khóa học">
                     <form className="courses-search" onSubmit={handleSearch} role="search">
                         <Search size={19} aria-hidden="true" />
@@ -163,11 +169,11 @@ function Courses() {
                                     </div>
                                     <h2>{course.title}</h2>
                                     {course.instructor?.fullName && (
-                                        <p className="course-instructor-name">Giảng viên: {course.instructor.fullName}</p>
+                                        <p className="course-instructor-name"><UserRound size={14} aria-hidden="true" /> {course.instructor.fullName}</p>
                                     )}
                                     <div className="course-card-bottom">
                                         <span className={`course-price${course.price ? "" : " is-free"}`}>{formatPrice(course.price)}</span>
-                                        <span className="course-students"><Users size={15} aria-hidden="true" />{course.studentCount || 0}</span>
+                                        <span className="course-students"><Users size={14} aria-hidden="true" />{course.studentCount || 0} học viên</span>
                                     </div>
                                 </div>
                             </article>
