@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+﻿import { useCallback, useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import {
     ArrowLeft,
     BookOpen,
@@ -124,11 +124,12 @@ function CourseDetail() {
 
     return (
         <div className="course-detail-page">
+          <div className="course-detail-shell">
             <button className="course-detail-back" type="button" onClick={goBack}>
                 <ArrowLeft size={18} /> Quay lại danh sách
             </button>
 
-            <div className="course-detail-hero">
+            <div className="course-detail-hero-wrap"><div className="course-detail-hero">
                 {course.thumbnail ? (
                     <img
                         src={course.thumbnail}
@@ -141,65 +142,14 @@ function CourseDetail() {
                         <BookOpen size={48} aria-hidden="true" />
                     </div>
                 )}
-            </div>
+              <div className="course-detail-hero-content">
+                <div className="course-detail-top"><span className="course-detail-category">{course.categoryId?.name || "Lập trình"}</span>{course.quiz && <span className="course-detail-badge"><Star size={13}/> Có bài kiểm tra</span>}</div>
+                <h1 className="course-detail-title">{course.title}</h1>
+                <div className="course-detail-rating"><div className="course-detail-rating-stars">{ratingStars.map((type, i) => <span key={i} className={`course-detail-star ${type}`} aria-hidden="true">★</span>)}</div><strong className="course-detail-rating-value">{course.reviews?.averageRating?.toFixed(1) || "0"}</strong><span className="course-detail-rating-count">({course.reviews?.totalReviews || 0} đánh giá)</span><span className="course-detail-divider">·</span><span className="course-detail-students"><Users size={14}/>{course.studentCount || 0} học viên</span></div>
+              </div>
+            </div></div>
 
-            <div className="course-detail-content">
-                <div className="course-detail-header">
-                    <div className="course-detail-top">
-                        <span className="course-detail-category">
-                            {course.categoryId?.name || "Lập trình"}
-                        </span>
-                        {course.quiz && (
-                            <span className="course-detail-badge">
-                                <Star size={14} /> Có bài kiểm tra
-                            </span>
-                        )}
-                    </div>
-                    <h1 className="course-detail-title">{course.title}</h1>
-
-                    <div className="course-detail-meta">
-                        <span>{levelLabels[course.level] || "Mọi trình độ"}</span>
-                        {course.duration && (
-                            <span>
-                                <Clock3 size={14} aria-hidden="true" /> {course.duration}
-                            </span>
-                        )}
-                        <span className="course-detail-price">{formatPrice(course.price)}</span>
-                        <span className="course-detail-students">
-                            <Users size={15} aria-hidden="true" />
-                            {course.studentCount || 0} học viên
-                        </span>
-                    </div>
-
-                    <div className="course-detail-rating">
-                        <div className="course-detail-rating-stars">
-                            {ratingStars.map((type, i) => (
-                                <span
-                                    key={i}
-                                    className={`course-detail-star ${type}`}
-                                    aria-hidden="true"
-                                >
-                                    ★
-                                </span>
-                            ))}
-                        </div>
-                        <span className="course-detail-rating-value">
-                            {course.reviews?.averageRating?.toFixed(1) || "0"}
-                        </span>
-                        <span className="course-detail-rating-count">
-                            ({course.reviews?.totalReviews || 0} đánh giá)
-                        </span>
-                        <span className="course-detail-divider">•</span>
-                        <span className="course-detail-students">
-                            <Users size={14} aria-hidden="true" />
-                            {course.studentCount || 0} học viên
-                        </span>
-                    </div>
-
-                    <div className="course-detail-actions">
-                        <EnrollButton course={course} />
-                    </div>
-                </div>
+            <div className="course-detail-grid"><main className="course-detail-main">
 
                 {course.description && (
                     <div className="course-detail-section">
@@ -298,32 +248,6 @@ function CourseDetail() {
                     </div>
                 </div>
 
-                {/* Giảng viên */}
-                <div className="course-detail-section">
-                    <h3>Giảng viên</h3>
-                    <div className="course-detail-instructor">
-                        {course.instructor?.avatar ? (
-                            <img
-                                src={course.instructor.avatar}
-                                alt={course.instructor?.fullName || "Giảng viên"}
-                                className="course-detail-instructor-avatar"
-                            />
-                        ) : (
-                            <div className="course-detail-instructor-avatar course-detail-instructor-avatar-default">
-                                {course.instructor?.fullName?.charAt(0) || "G"}
-                            </div>
-                        )}
-                        <div className="course-detail-instructor-info">
-                            <h4 className="course-detail-instructor-name">
-                                {course.instructor?.fullName || "Giảng viên"}
-                            </h4>
-                            <span className="course-detail-instructor-title">
-                                {course.instructor?.isInstructor ? "Giảng viên" : "Tác giả khóa học"}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
                 {/* Đánh giá */}
                 <div className="course-detail-section">
                     <div className="course-detail-reviews-header">
@@ -397,7 +321,7 @@ function CourseDetail() {
                                 </div>
                             </div>
                             {course.enrollment?.isEnrolled ? (
-                                <button className="course-detail-btn course-detail-btn-outline" onClick={() => navigate(`/courses/${id}/quiz`)}>
+                                <button className="course-detail-btn course-detail-btn-outline" onClick={() => navigate(`/learn/${id}/quiz/${course.quiz._id}`)}>
                                     Làm bài kiểm tra
                                 </button>
                             ) : (
@@ -409,14 +333,14 @@ function CourseDetail() {
                     </div>
                 )}
 
-                {/* Nút đăng ký lại ở cuối trang */}
+              </main>
+              <aside className="course-detail-sidebar">
+                <section className="course-detail-sidebar-card course-detail-purchase"><span className="course-detail-price">{formatPrice(course.price)}</span><EnrollButton course={course}/><div className="course-detail-purchase-note"><BookOpen size={15}/> Truy cập nội dung khóa học sau khi đăng ký</div></section>
+                <section className="course-detail-sidebar-card"><h3>Giảng viên</h3><div className="course-detail-instructor">{course.instructor?.avatar ? <img src={course.instructor.avatar} alt={course.instructor?.fullName || "Giảng viên"} className="course-detail-instructor-avatar"/> : <div className="course-detail-instructor-avatar course-detail-instructor-avatar-default">{course.instructor?.fullName?.charAt(0) || "G"}</div>}<div className="course-detail-instructor-info"><h4 className="course-detail-instructor-name">{course.instructor?.fullName || "Giảng viên"}</h4><span className="course-detail-instructor-title">{course.instructor?.isInstructor ? "Giảng viên" : "Tác giả khóa học"}</span></div></div>{course.instructor?.bio && <p className="course-detail-instructor-bio">{course.instructor.bio}</p>}</section>
+                <section className="course-detail-sidebar-card course-detail-facts"><h3>Thông tin khóa học</h3><div><span>Trình độ</span><b>{levelLabels[course.level] || "Mọi trình độ"}</b></div><div><span>Thời lượng</span><b>{course.duration || "Chưa cập nhật"}</b></div><div><span>Bài học</span><b>{totalLessons}</b></div><div><span>Chương</span><b>{course.chapters?.length || 0}</b></div><div><span>Học viên</span><b>{course.studentCount || 0}</b></div></section>
+              </aside>
             </div>
-
-            <div className="course-detail-footer">
-                <Link to="/courses" className="course-detail-back-link">
-                    <ArrowLeft size={16} /> Để lại cho các khóa học khác
-                </Link>
-            </div>
+          </div>
         </div>
     );
 }

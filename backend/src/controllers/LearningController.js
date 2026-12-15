@@ -5,6 +5,8 @@ const Lesson = require('../models/Lesson');
 const Enrollment = require('../models/Enrollment');
 const LessonProgress = require('../models/LessonProgress');
 const Quiz = require('../models/Quiz');
+const Question = require('../models/Question');
+const QuizResult = require('../models/QuizResult');
 
 const validId = mongoose.isValidObjectId;
 const userId = (req) => req.user._id;
@@ -78,6 +80,12 @@ exports.getLessonContent = async (req, res) => {
     const progressMap = new Map(progress.map((item) => [item.lessonId.toString(), item]));
     if (!(await canAccess(lesson, lessons, progressMap))) return res.status(403).json({ message: 'Hoàn thành bài học trước để mở khóa bài này.' });
     const quiz = await Quiz.findOne({ lessonId: lesson._id }).select('title description passScore timeLimit maxAttempts').lean();
+    if (quiz) {
+      const attempts = await QuizResult.find({ quizId: quiz._id, userId: userId(req) })
+        .select('attempt score passed submittedAt').sort({ attempt: -1 }).lean();
+      quiz.myResult = attempts[0] || null;
+      quiz.attemptsUsed = attempts.length;
+    }
     return res.json({ data: { ...lesson, courseTitle: course.title, quiz } });
   } catch (error) {
     console.error(error);
@@ -144,13 +152,93 @@ exports.completeLesson = async (req, res) => {
 exports.getLessonQuiz = async (req, res) => {
   try {
     if (!validId(req.params.quizId)) return res.status(400).json({ message: 'ID bài kiểm tra không hợp lệ.' });
-    const quiz = await Quiz.findById(req.params.quizId).select('-questions').lean();
+    const quiz = await Quiz.findById(req.params.quizId).lean();
     if (!quiz) return res.status(404).json({ message: 'Không tìm thấy bài kiểm tra.' });
     const access = await getEnrolledCourse(quiz.courseId, req.user);
     if (access.error) return res.status(access.error.status).json({ message: access.error.message });
-    return res.json({ data: quiz });
+    if (quiz.lessonId) {
+      const lesson = await Lesson.findOne({ _id: quiz.lessonId, isHidden: { $ne: true } }).lean();
+      if (!lesson) return res.status(404).json({ message: 'Bài học chứa bài kiểm tra không còn khả dụng.' });
+      const [{ lessons }, progress] = await Promise.all([
+        getOrderedLessons(quiz.courseId),
+        LessonProgress.find({ userId: userId(req), courseId: quiz.courseId }).lean(),
+      ]);
+      const progressMap = new Map(progress.map((item) => [item.lessonId.toString(), item]));
+      if (!(await canAccess(lesson, lessons, progressMap))) return res.status(403).json({ message: 'Hoàn thành bài học trước để mở bài kiểm tra.' });
+    }
+    const [questions, attempts] = await Promise.all([
+      Question.find({ quizId: quiz._id }).select('type content options points order').sort({ order: 1, _id: 1 }).lean(),
+      QuizResult.find({ quizId: quiz._id, userId: userId(req) }).select('attempt score passed submittedAt').sort({ attempt: -1 }).lean(),
+    ]);
+    return res.json({ data: { ...quiz, questions, myAttempts: attempts } });
   } catch (error) {
     console.error(error);
     return res.status(500).json({ message: 'Không thể tải bài kiểm tra.' });
+  }
+};
+
+const sameAnswer = (selected, correct) => {
+  if (Array.isArray(correct)) {
+    if (!Array.isArray(selected)) return false;
+    const left = [...new Set(selected.map(String))].sort();
+    const right = [...new Set(correct.map(String))].sort();
+    return left.length === right.length && left.every((value, index) => value === right[index]);
+  }
+  return selected !== undefined && selected !== null && String(selected) === String(correct);
+};
+
+exports.submitQuizResult = async (req, res) => {
+  try {
+    const { quizId, answers } = req.body || {};
+    if (!validId(quizId) || !Array.isArray(answers)) return res.status(400).json({ message: 'Dữ liệu bài làm không hợp lệ.' });
+    const quiz = await Quiz.findById(quizId).lean();
+    if (!quiz) return res.status(404).json({ message: 'Không tìm thấy bài kiểm tra.' });
+    const access = await getEnrolledCourse(quiz.courseId, req.user);
+    if (access.error) return res.status(access.error.status).json({ message: access.error.message });
+    if (quiz.lessonId) {
+      const lesson = await Lesson.findOne({ _id: quiz.lessonId, isHidden: { $ne: true } }).lean();
+      if (!lesson) return res.status(404).json({ message: 'Bài học chứa bài kiểm tra không còn khả dụng.' });
+      const [{ lessons }, progress] = await Promise.all([
+        getOrderedLessons(quiz.courseId),
+        LessonProgress.find({ userId: userId(req), courseId: quiz.courseId }).lean(),
+      ]);
+      const progressMap = new Map(progress.map((item) => [item.lessonId.toString(), item]));
+      if (!(await canAccess(lesson, lessons, progressMap))) return res.status(403).json({ message: 'Hoàn thành bài học trước để mở bài kiểm tra.' });
+    }
+
+    const [questions, attempts] = await Promise.all([
+      Question.find({ quizId: quiz._id }).sort({ order: 1, _id: 1 }).lean(),
+      QuizResult.countDocuments({ quizId: quiz._id, userId: userId(req) }),
+    ]);
+    if (!questions.length) return res.status(409).json({ message: 'Bài kiểm tra chưa có câu hỏi.' });
+    if (attempts >= (quiz.maxAttempts || 3)) return res.status(409).json({ message: 'Bạn đã sử dụng hết số lượt làm bài.' });
+    const questionIds = new Set(questions.map((question) => question._id.toString()));
+    const submitted = new Map();
+    for (const item of answers) {
+      if (!item || !validId(item.questionId) || !questionIds.has(String(item.questionId)) || submitted.has(String(item.questionId))) {
+        return res.status(400).json({ message: 'Danh sách câu trả lời không hợp lệ.' });
+      }
+      submitted.set(String(item.questionId), item.selected);
+    }
+
+    const totalPoints = questions.reduce((sum, question) => sum + Math.max(0, Number(question.points) || 0), 0);
+    const reviewedAnswers = questions.map((question) => {
+      const selected = submitted.get(question._id.toString());
+      const isCorrect = sameAnswer(selected, question.correctAnswer);
+      return { questionId: question._id, selected: selected ?? null, correctAnswer: question.correctAnswer, isCorrect, explanation: question.explanation || '' };
+    });
+    const earnedPoints = questions.reduce((sum, question, index) => sum + (reviewedAnswers[index].isCorrect ? Math.max(0, Number(question.points) || 0) : 0), 0);
+    const score = totalPoints ? Math.round(earnedPoints / totalPoints * 100) : 0;
+    const passed = totalPoints > 0 && score >= Number(quiz.passScore || 0);
+    const attempt = attempts + 1;
+    const submittedAt = new Date();
+    await QuizResult.create({
+      quizId: quiz._id, userId: userId(req), attempt, score, passed, submittedAt,
+      answers: reviewedAnswers.map(({ questionId, selected, isCorrect }) => ({ questionId, selected, isCorrect })),
+    });
+    return res.json({ data: { score, passed, attempt, attemptsUsed: attempt, maxAttempts: quiz.maxAttempts || 3, submittedAt, answers: reviewedAnswers } });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: 'Không thể lưu kết quả bài kiểm tra.' });
   }
 };
