@@ -14,6 +14,43 @@ Website học lập trình gồm frontend React, backend REST API và MongoDB. D
 - Docker Desktop hoặc Docker Engine có Docker Compose
 - Git (nếu clone dự án)
 
+## Lấy code và cập nhật code mới
+
+### Lần đầu tải dự án
+
+Thay `<URL_REPOSITORY>` bằng URL Git repository của dự án, sau đó chạy từ terminal:
+
+```bash
+git clone <URL_REPOSITORY>
+cd web_hlt
+```
+
+### Các lần sau pull code mới
+
+Mở terminal tại thư mục gốc `web_hlt` — cùng thư mục với `docker-compose.yml` — rồi kiểm tra nhánh và thay đổi đang có:
+
+```bash
+git status
+git branch --show-current
+```
+
+Nếu không có thay đổi local cần giữ, lấy code mới bằng:
+
+```bash
+git pull --ff-only
+```
+
+Nếu `git status` báo có thay đổi bạn muốn giữ, hãy commit hoặc stash chúng trước khi pull. Không dùng `git reset --hard` để xử lý lỗi pull vì lệnh đó có thể xóa thay đổi local.
+
+Sau khi pull xong, build lại và khởi động các service:
+
+```bash
+docker compose up --build -d
+docker compose ps
+```
+
+Mở lại <http://localhost:5173>. Lệnh trên cập nhật image/container nhưng giữ volume MongoDB hiện tại. Không thêm `-v` vào `docker compose down` nếu cần giữ dữ liệu database. Các file cấu hình local như `backend/.env` không nên đưa lên Git; nếu máy mới chưa có file này, tạo và điền cấu hình cần thiết trước khi chạy Compose.
+
 ## Chạy bằng Docker Compose
 
 Từ thư mục gốc dự án, tạo file `.env` nếu chưa có:

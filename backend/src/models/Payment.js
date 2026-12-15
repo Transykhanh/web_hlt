@@ -5,7 +5,7 @@ const paymentSchema = new mongoose.Schema(
     orderId: { type: mongoose.Schema.Types.ObjectId, ref: 'Order', required: true, unique: true },
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     amount: { type: Number, required: true },
-    method: { type: String, default: 'mock_qr' },
+    method: { type: String, default: 'stripe' },
     transactionCode: { type: String, required: true, unique: true },
     status: {
       type: String,

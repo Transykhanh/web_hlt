@@ -10,9 +10,11 @@ const CourseRouters = require('./routes/CourseRouters');
 const UploadRoutes = require('./routes/upload');
 const EnrollmentRoutes = require('./routes/enrollment');
 const OrderRoutes = require('./routes/order');
+const StripeWebhookRoutes = require('./routes/stripeWebhook');
 
 // Middleware
 app.use(cors());
+app.use('/api/webhooks', StripeWebhookRoutes);
 app.use(express.json());
 app.use('/api', HomeRoutes);
 app.use('/api', CourseRouters);
