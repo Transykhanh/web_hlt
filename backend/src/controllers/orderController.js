@@ -6,6 +6,54 @@ const { ensureEnrollment } = require('../services/enrollmentService');
 
 const ORDER_TTL_MS = 10 * 60 * 1000; // 10 phút
 
+// GET /api/orders/me — lịch sử đơn hàng của người dùng hiện tại
+exports.getMyOrders = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const { status, page = 1, limit = 20 } = req.query;
+    const pageNum = Math.max(1, Number.parseInt(page, 10) || 1);
+    const limitNum = Math.min(50, Math.max(1, Number.parseInt(limit, 10) || 20));
+    await Order.updateMany(
+      { userId, status: 'pending', expiresAt: { $lte: new Date() } },
+      { $set: { status: 'expired' } }
+    );
+    const filter = { userId };
+
+    if (status && status !== 'all') {
+      filter.status = status === 'cancelled' ? { $in: ['cancelled', 'expired'] } : status;
+    }
+
+    const [orders, total, all, paid, pending, cancelled] = await Promise.all([
+      Order.find(filter)
+        .populate('courseId', 'title thumbnail slug')
+        .sort({ createdAt: -1 })
+        .skip((pageNum - 1) * limitNum)
+        .limit(limitNum)
+        .lean(),
+      Order.countDocuments(filter),
+      Order.countDocuments({ userId }),
+      Order.countDocuments({ userId, status: 'paid' }),
+      Order.countDocuments({ userId, status: 'pending' }),
+      Order.countDocuments({ userId, status: { $in: ['cancelled', 'expired'] } }),
+    ]);
+
+    const paidIds = orders.filter((order) => order.status === 'paid').map((order) => order._id);
+    const payments = paidIds.length
+      ? await Payment.find({ orderId: { $in: paidIds }, status: 'success' })
+        .select('orderId transactionCode paidAt').lean()
+      : [];
+    const paymentByOrder = new Map(payments.map((payment) => [payment.orderId.toString(), payment]));
+
+    res.json({
+      data: orders.map((order) => ({ ...order, payment: paymentByOrder.get(order._id.toString()) || null })),
+      counts: { all, paid, pending, cancelled },
+      pagination: { page: pageNum, limit: limitNum, total, totalPages: Math.ceil(total / limitNum) },
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
 // POST /api/orders  { courseId }
 exports.createOrder = async (req, res) => {
   try {

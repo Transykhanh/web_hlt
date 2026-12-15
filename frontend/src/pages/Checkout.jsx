@@ -71,7 +71,7 @@ export default function Checkout() {
     return (
       <main className="checkout-page">
         <section className="checkout-card">
-          <h1>Đơn hàng {order.status === "paid" ? "đã thanh toán" : order.status}</h1>
+          <p>Đơn hàng {order.status === "paid" ? "đã thanh toán" : order.status}</p>
           <Link to={`/courses/${order.courseId?._id}`}>Quay lại khóa học</Link>
         </section>
       </main>
@@ -82,7 +82,6 @@ export default function Checkout() {
   return (
     <main className="checkout-page">
       <section className="checkout-card">
-        <h1>Thanh toán đơn hàng</h1>
         <p className="checkout-code">Mã đơn: <strong>{order.orderCode}</strong></p>
         <div className="checkout-course">
           <h2>{order.courseId?.title}</h2>

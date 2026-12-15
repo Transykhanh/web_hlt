@@ -70,7 +70,7 @@ export default function AdminCourses() {
   const changePage = (page) => { setLoading(true); setFilters((current) => ({ ...current, page })); };
 
   return <main className="admin-courses-page"><div className="admin-courses-shell">
-    <header className="admin-courses-header"><div><p className="admin-kicker">KHU VỰC QUẢN TRỊ</p><h1>Quản lý khóa học</h1><p className="admin-subtitle">Đổi trạng thái hoặc xóa khóa học.</p></div><Link className="admin-secondary-button" to="/admin/courses/pending">Khóa chờ duyệt</Link></header>
+    <header className="admin-courses-header"><div><p className="admin-kicker">KHU VỰC QUẢN TRỊ</p><p className="admin-subtitle">Đổi trạng thái hoặc xóa khóa học.</p></div><Link className="admin-secondary-button" to="/admin/courses/pending">Khóa chờ duyệt</Link></header>
     {notice && <div className="admin-notice" role="status"><Check size={17}/>{notice}<button onClick={() => setNotice("")} aria-label="Đóng thông báo"><X size={16}/></button></div>}
     {pageError && <div className="admin-alert" role="alert">{pageError}</div>}
     <section className="admin-course-panel"><div className="admin-course-toolbar">

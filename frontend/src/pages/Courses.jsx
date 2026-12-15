@@ -88,12 +88,6 @@ function Courses() {
     return (
         <div className="courses-page">
             <main className="courses-content">
-                <section className="courses-heading">
-                    <p className="courses-eyebrow">HỌC THEO LỘ TRÌNH CỦA BẠN</p>
-                    <h1>Khám phá khóa học</h1>
-                    <p className="courses-intro">Chọn một kỹ năng mới và bắt đầu xây dựng điều gì đó thú vị.</p>
-                </section>
-
                 <section className="courses-toolbar" aria-label="Tìm và lọc khóa học">
                     <form className="courses-search" onSubmit={handleSearch} role="search">
                         <Search size={19} aria-hidden="true" />
