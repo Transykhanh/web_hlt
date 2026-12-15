@@ -16,6 +16,7 @@ export default function Checkout() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
     let active = true;
@@ -38,7 +39,17 @@ export default function Checkout() {
     return () => { active = false; };
   }, [id, navigate]);
 
+  useEffect(() => {
+    if (order?.status !== "pending" || !order.expiresAt) return undefined;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [order?.status, order?.expiresAt]);
+
   const handlePay = async () => {
+    if (order?.expiresAt && new Date(order.expiresAt).getTime() <= Date.now()) {
+      setNow(Date.now());
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -78,7 +89,11 @@ export default function Checkout() {
     );
   }
 
-  const expired = new Date(order.expiresAt) <= new Date();
+  const remainingSeconds = Math.max(0, Math.ceil((new Date(order.expiresAt).getTime() - now) / 1000));
+  const expired = remainingSeconds === 0;
+  const countdown = remainingSeconds >= 3600
+    ? `${Math.floor(remainingSeconds / 3600)}:${String(Math.floor((remainingSeconds % 3600) / 60)).padStart(2, "0")}:${String(remainingSeconds % 60).padStart(2, "0")}`
+    : `${String(Math.floor(remainingSeconds / 60)).padStart(2, "0")}:${String(remainingSeconds % 60).padStart(2, "0")}`;
   return (
     <main className="checkout-page">
       <section className="checkout-card">
@@ -95,6 +110,9 @@ export default function Checkout() {
             Thanh toán mô phỏng, không quét QR ngân hàng thật.<br />
             Đơn hết hạn lúc: {new Date(order.expiresAt).toLocaleString("vi-VN")}
           </p>
+          {expired
+            ? <p className="checkout-expired" role="status">Đơn đã hết hạn. Bạn không thể xác nhận thanh toán.</p>
+            : <p className="checkout-countdown" role="timer" aria-live="off">Còn <strong>{countdown}</strong></p>}
         </div>
         {error && <p className="checkout-error" role="alert">{error}</p>}
         <div className="checkout-actions">

@@ -26,6 +26,9 @@
 .checkout-mock-qr { width: 220px; height: 220px; margin: 0 auto; border: 8px solid #1d3557; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #1d3557; background: repeating-linear-gradient(45deg, #fff, #fff 8px, #e9eef5 8px, #e9eef5 16px); font-weight: 700; }
 .checkout-mock-qr code { background: #fff; padding: 6px; font-size: 12px; }
 .checkout-hint { font-size: 13px; color: #5f6b76; margin-top: 8px; }
+.checkout-countdown { margin: 12px auto 0; color: #68788d; font-size: 14px; }
+.checkout-countdown strong { color: #c97721; font-variant-numeric: tabular-nums; font-size: 18px; letter-spacing: .04em; }
+.checkout-expired { margin: 12px auto 0; padding: 10px 12px; border-radius: 8px; background: #fff0ed; color: #a63d33; font-size: 13px; font-weight: 650; }
 .checkout-actions { display: flex; gap: 8px; flex-direction: column; }
 .btn-primary { background: #1d3557; color: #fff; border: none; padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 15px; }
 .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }

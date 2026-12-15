@@ -40,6 +40,7 @@ function App() {
                     <Route path="courses/pending" element={<AdminPendingCourses />} />
                 </Route>
                 <Route path="/instructor/dashboard" element={<InstructorDashboard />} />
+                <Route path="/instructor/courses" element={<InstructorDashboard coursesOnly />} />
             </Routes>
         </BrowserRouter>
     );
