@@ -672,3 +672,52 @@
     margin-top: 24px;
     text-align: center;
 }
+
+/* Course detail two-column layout */
+.course-detail-page { background: #f6f7f9; }
+.course-detail-shell { width: min(1200px, 100%); margin: 0 auto; padding: 14px 24px 56px; }
+.course-detail-back { margin: 0 0 14px; font-size: 13px; }
+.course-detail-hero-wrap { width: 100%; margin: 0 auto; }
+.course-detail-hero { position: relative; height: clamp(280px, 34vw, 380px); overflow: hidden; justify-content: flex-start; align-items: stretch; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.08); }
+.course-detail-hero::after { position: absolute; inset: 0; z-index: 0; background: linear-gradient(to top,rgba(9,18,30,.78),rgba(9,18,30,.05) 68%); content: ""; }
+.course-detail-thumbnail,.course-detail-thumbnail-placeholder { position: absolute; inset: 0; width: 100%; height: 100%; }
+.course-detail-thumbnail-placeholder { background: linear-gradient(135deg,#e8edf3,#cbd5e1); }
+.course-detail-hero-content { position: absolute; right: 28px; bottom: 25px; left: 28px; z-index: 1; color: white; }
+.course-detail-hero-content .course-detail-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.course-detail-hero-content .course-detail-category,.course-detail-hero-content .course-detail-badge { margin: 0; padding: 5px 10px; border: 1px solid #ffffff52; border-radius: 20px; background: #17263a8c; color: white; font-size: 11px; }
+.course-detail-hero-content .course-detail-badge { background: #fef3ee; color: #a94c34; }
+.course-detail-title { margin: 10px 0 8px; color: white; font-size: clamp(25px,3.5vw,36px); text-shadow: 0 2px 8px #0008; }
+.course-detail-hero-content .course-detail-rating { margin: 0; gap: 8px; color: #f5f7fa; font-size: 12px; }
+.course-detail-hero-content .course-detail-rating-value,.course-detail-hero-content .course-detail-rating-count,.course-detail-hero-content .course-detail-divider,.course-detail-hero-content .course-detail-students { color: inherit; font-size: 12px; }
+.course-detail-grid { display: grid; grid-template-columns: minmax(0,1fr) 340px; align-items: start; gap: 26px; margin-top: 26px; }
+.course-detail-main { min-width: 0; }
+.course-detail-main>.course-detail-section { margin: 0 0 20px; padding: 20px 22px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.035); }
+.course-detail-main>.course-detail-section h3 { margin-bottom: 14px; font-size: 18px; }
+.course-detail-main .course-detail-description { font-size: 14px; line-height: 1.8; }
+.course-detail-chapter { border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+.course-detail-chapter+.course-detail-chapter { margin-top: 10px; }
+.course-detail-chapter-header { padding: 12px 15px; font-size: 13px; }
+.course-detail-lesson-item { padding: 10px 15px; }
+.course-detail-sidebar { position: sticky; top: 20px; display: flex; flex-direction: column; gap: 14px; align-self: start; }
+.course-detail-sidebar-card { padding: 18px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.04); }
+.course-detail-sidebar-card h3 { margin: 0 0 14px; color: var(--text); font-size: 16px; font-weight: 650; }
+.course-detail-purchase>.course-detail-price { display: block; margin-bottom: 13px; color: var(--primary); font-size: 27px; font-weight: 750; }
+.course-detail-purchase .course-detail-btn { width: 100%; min-height: 46px; justify-content: center; border-radius: 9px; background: var(--accent); color: white; font-size: 14px; }
+.course-detail-purchase .course-detail-btn:hover { background: var(--accent-dark); }
+.course-detail-purchase-note { display: flex; align-items: center; gap: 7px; margin-top: 13px; color: var(--text-muted); font-size: 10px; }
+.course-detail-purchase-note svg { flex: none; color: var(--primary); }
+.course-detail-sidebar .course-detail-instructor { gap: 12px; padding: 0; border: 0; border-radius: 0; }
+.course-detail-sidebar .course-detail-instructor-avatar,.course-detail-sidebar .course-detail-instructor-avatar-default { width: 64px; height: 64px; flex-basis: 64px; }
+.course-detail-sidebar .course-detail-instructor-name { font-size: 13px; }
+.course-detail-sidebar .course-detail-instructor-title { font-size: 11px; }
+.course-detail-sidebar .course-detail-instructor-bio { font-size: 11px; }
+.course-detail-facts>div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #eef0f2; color: var(--text-muted); font-size: 11px; }
+.course-detail-facts>div:last-child { border-bottom: 0; }
+.course-detail-facts>div b { color: var(--text); font-weight: 600; text-align: right; }
+.course-detail-main .course-detail-badge { background: #fef3ee; color: #a94c34; }
+.course-detail-quiz-card { display: grid; gap: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+.course-detail-quiz-info { margin: 0; }
+.course-detail-quiz-card .course-detail-btn { width: 100%; justify-content: center; background: var(--primary); color: white; }
+@media(max-width:960px) { .course-detail-grid { grid-template-columns: minmax(0,1fr) 300px; gap: 18px; } }
+@media(max-width:760px) { .course-detail-shell { padding: 12px 15px 40px; } .course-detail-hero { height: 280px; border-radius: 12px; } .course-detail-hero-content { right: 17px; bottom: 18px; left: 17px; } .course-detail-grid { grid-template-columns: 1fr; gap: 14px; margin-top: 16px; } .course-detail-sidebar { position: static; grid-row: 1; } .course-detail-main { grid-row: 2; } .course-detail-sidebar-card { padding: 15px; } .course-detail-purchase { display: grid; grid-template-columns: 1fr 1.2fr; align-items: center; gap: 8px 12px; } .course-detail-purchase>.course-detail-price { margin: 0; font-size: 22px; } .course-detail-purchase .course-detail-btn { grid-column: 2; grid-row: 1; min-height: 40px; } .course-detail-purchase-note { grid-column: 1/-1; margin-top: 0; } }
+@media(max-width:480px) { .course-detail-hero { height: 235px; } .course-detail-title { font-size: 24px; } .course-detail-hero-content .course-detail-rating { flex-wrap: wrap; gap: 5px; font-size: 10px; } .course-detail-hero-content .course-detail-rating-value,.course-detail-hero-content .course-detail-rating-count,.course-detail-hero-content .course-detail-divider,.course-detail-hero-content .course-detail-students { font-size: 10px; } .course-detail-main>.course-detail-section { padding: 16px; } .course-detail-main>.course-detail-section h3 { font-size: 16px; } }

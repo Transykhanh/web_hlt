@@ -16,6 +16,7 @@ router.get('/lessons/:lessonId/content', authMiddleware, learningController.getL
 router.post('/lesson-progress/touch', authMiddleware, learningController.touchLesson);
 router.post('/lesson-progress', authMiddleware, learningController.completeLesson);
 router.get('/quizzes/:quizId', authMiddleware, learningController.getLessonQuiz);
+router.post('/quiz-results', authMiddleware, learningController.submitQuizResult);
 
 router.get('/instructor/categories', authMiddleware, requireInstructor, instructorController.getCategories);
 router.get('/instructor/dashboard', authMiddleware, requireInstructor, instructorController.getDashboard);

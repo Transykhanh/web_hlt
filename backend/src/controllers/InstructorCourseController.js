@@ -9,6 +9,8 @@ const Enrollment = require('../models/Enrollment');
 const LessonProgress = require('../models/LessonProgress');
 const Review = require('../models/Review');
 const User = require('../models/User');
+const Quiz = require('../models/Quiz');
+const Question = require('../models/Question');
 
 const fields = ['title', 'description', 'thumbnail', 'categoryId', 'price', 'level', 'duration', 'learningOutcomes', 'requirements'];
 const slugify = (value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'khoa-hoc';
@@ -96,6 +98,7 @@ exports.submitCourse = async (req, res) => {
     if (!['draft', 'rejected'].includes(course.status)) return res.status(409).json({ message: 'Khóa học này không thể gửi duyệt ở trạng thái hiện tại.' });
     if (!await Chapter.exists({ courseId: course._id })) return res.status(400).json({ message: 'Hãy thêm ít nhất một chương trước khi gửi duyệt.' });
     if (!await Lesson.exists({ courseId: course._id })) return res.status(400).json({ message: 'Hãy thêm ít nhất một bài học trước khi gửi duyệt.' });
+    course.submittedFromStatus = course.status;
     course.status = 'pending'; course.submittedAt = new Date(); course.reviewNote = ''; await course.save();
     return res.json({ data: course, message: 'Đã gửi khóa học chờ duyệt.' });
   } catch (err) { return error(res, err); }
@@ -141,6 +144,11 @@ exports.addLesson = async (req, res) => {
       if (!Number.isFinite(passScore) || passScore < 0 || passScore > 100 || !Number.isFinite(timeLimit) || timeLimit < 0 || !Number.isInteger(maxAttempts) || maxAttempts < 1) return res.status(400).json({ message: 'Invalid quiz settings.' });
     }
     if (quiz?.enabled && !quiz.title?.trim()) return res.status(400).json({ message: 'Tên bài kiểm tra là bắt buộc.' });
+    const quizQuestions = quiz?.enabled && Array.isArray(quiz.questions) ? quiz.questions : [];
+    if (quiz?.enabled && !quizQuestions.length) return res.status(400).json({ message: 'Hãy thêm ít nhất một câu hỏi cho bài kiểm tra.' });
+    if (quiz?.enabled && quizQuestions.some((item) => !item.content?.trim() || !Array.isArray(item.options) || item.options.length < 2 || item.options.some((option) => !option.text?.trim()) || !item.options.some((option) => option.key === item.correctAnswer))) {
+      return res.status(400).json({ message: 'Mỗi câu hỏi cần nội dung, ít nhất hai lựa chọn và một đáp án đúng.' });
+    }
     if (lastLesson && order <= lastLesson.order) await Lesson.updateMany({ courseId: course._id, chapterId, order: { $gte: order } }, { $inc: { order: 1 } });
     const lesson = await Lesson.create({ courseId: course._id, chapterId, title: title.trim(), content, videoUrl, codeExample, attachments: safeAttachments, isPreview: Boolean(isPreview), isHidden: Boolean(isHidden), duration: durationMinutes, order, isNew: isNewlyAdded, isNewlyAdded, addedAt: new Date() });
     if (quiz?.enabled) {
@@ -149,7 +157,8 @@ exports.addLesson = async (req, res) => {
         await Lesson.deleteOne({ _id: lesson._id });
         return res.status(400).json({ message: 'Thông số bài kiểm tra không hợp lệ.' });
       }
-      await Quiz.findOneAndUpdate({ lessonId: lesson._id }, { $set: { courseId: course._id, chapterId, lessonId: lesson._id, title: quiz.title.trim(), description: quiz.description || '', passScore, timeLimit: timeLimit || undefined, maxAttempts } }, { upsert: true, new: true, runValidators: true });
+      const savedQuiz = await Quiz.findOneAndUpdate({ lessonId: lesson._id }, { $set: { courseId: course._id, chapterId, lessonId: lesson._id, title: quiz.title.trim(), description: quiz.description || '', passScore, timeLimit: timeLimit || undefined, maxAttempts } }, { upsert: true, new: true, runValidators: true });
+      await Question.insertMany(quizQuestions.map((item, index) => ({ quizId: savedQuiz._id, type: 'single_choice', content: item.content.trim(), options: item.options.map((option, optionIndex) => ({ key: String.fromCharCode(65 + optionIndex), text: option.text.trim() })), correctAnswer: item.correctAnswer, explanation: item.explanation || '', points: Math.max(1, Number(item.points) || 1), order: index + 1 })));
     }
     if (isNewlyAdded) {
       course.hasPendingChanges = true;
@@ -245,30 +254,70 @@ exports.getDashboard = async (req, res) => {
   } catch (err) { return error(res, err); }
 };
 
-exports.pendingCourses = async (_req, res) => {
+exports.pendingCourses = async (req, res) => {
   try {
-    const courses = await Course.find({ status: 'pending', isDeleted: false }).populate('instructorId', 'fullName email').populate('categoryId', 'name').sort({ submittedAt: 1 }).lean();
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(50, Math.max(1, Number.parseInt(req.query.limit, 10) || 10));
+    const keyword = typeof req.query.keyword === 'string' ? req.query.keyword.trim() : '';
+    const filter = { status: 'pending', isDeleted: false };
+    if (keyword) {
+      const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      filter.$or = [{ title: { $regex: escaped, $options: 'i' } }, { slug: { $regex: escaped, $options: 'i' } }, { description: { $regex: escaped, $options: 'i' } }];
+    }
+    const [courses, total] = await Promise.all([
+      Course.find(filter).populate('instructorId', 'fullName email avatar').populate('categoryId', 'name').sort({ submittedAt: 1, createdAt: 1 }).skip((page - 1) * limit).limit(limit).lean(),
+      Course.countDocuments(filter),
+    ]);
     const ids = courses.map((course) => course._id);
-    const [chapters, lessons] = await Promise.all([Chapter.find({ courseId: { $in: ids } }).sort({ order: 1 }).lean(), Lesson.find({ courseId: { $in: ids } }).sort({ order: 1 }).lean()]);
-    return res.json({ data: courses.map((course) => ({ ...course, chapters: chapters.filter((chapter) => chapter.courseId.toString() === course._id.toString()).map((chapter) => ({ ...chapter, lessons: lessons.filter((lesson) => lesson.chapterId.toString() === chapter._id.toString()) })) })) });
+    const instructorIds = courses.map((course) => course.instructorId?._id).filter(Boolean);
+    const [chapters, lessons, profiles, quizzes] = await Promise.all([
+      Chapter.find({ courseId: { $in: ids } }).sort({ order: 1 }).lean(),
+      Lesson.find({ courseId: { $in: ids } }).sort({ order: 1, createdAt: 1 }).lean(),
+      InstructorProfile.find({ userId: { $in: instructorIds } }).lean(),
+      Quiz.find({ courseId: { $in: ids } }).select('courseId chapterId lessonId title description passScore timeLimit maxAttempts').lean(),
+    ]);
+    const quizIds = quizzes.map((quiz) => quiz._id);
+    const questions = quizIds.length ? await Question.find({ quizId: { $in: quizIds } }).select('quizId type content options correctAnswer explanation points order').sort({ order: 1 }).lean() : [];
+    const profileByUser = new Map(profiles.map((profile) => [profile.userId.toString(), profile]));
+    const questionsByQuiz = new Map();
+    questions.forEach((question) => {
+      const key = question.quizId.toString();
+      questionsByQuiz.set(key, [...(questionsByQuiz.get(key) || []), question]);
+    });
+    return res.json({
+      data: courses.map((course) => {
+        const courseChapters = chapters.filter((chapter) => chapter.courseId.toString() === course._id.toString()).map((chapter) => ({
+          ...chapter,
+          lessons: lessons.filter((lesson) => lesson.chapterId.toString() === chapter._id.toString()).map((lesson) => ({
+            ...lesson,
+            quiz: quizzes.filter((quiz) => quiz.lessonId?.toString() === lesson._id.toString()).map((quiz) => ({ ...quiz, questions: questionsByQuiz.get(quiz._id.toString()) || [] }))[0] || null,
+          })),
+        }));
+        const courseQuizzes = quizzes.filter((quiz) => quiz.courseId.toString() === course._id.toString()).map((quiz) => ({ ...quiz, questions: questionsByQuiz.get(quiz._id.toString()) || [] }));
+        return { ...course, instructorProfile: profileByUser.get(course.instructorId?._id?.toString()) || null, chapters: courseChapters, quizzes: courseQuizzes };
+      }),
+      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    });
   }
   catch (err) { return error(res, err); }
 };
 
 exports.reviewCourse = async (req, res) => {
   try {
-    if (!['approve', 'reject'].includes(req.params.action)) return res.status(404).json({ message: 'Không tìm thấy thao tác duyệt.' });
+    if (!['approve', 'reject', 'return'].includes(req.params.action)) return res.status(404).json({ message: 'Không tìm thấy thao tác duyệt.' });
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: 'ID khóa học không hợp lệ.' });
-    const approve = req.params.action === 'approve';
+    const action = req.params.action;
+    const approve = action === 'approve';
     const reviewNote = typeof req.body?.reviewNote === 'string' ? req.body.reviewNote.trim() : '';
-    if (!approve && !reviewNote) return res.status(400).json({ message: 'Hãy ghi lý do từ chối.' });
+    if (!approve && !reviewNote) return res.status(400).json({ message: 'Hãy ghi lý do hoặc nội dung cần chỉnh sửa.' });
+    const reviewedAt = new Date();
     const course = await Course.findOneAndUpdate(
       { _id: req.params.id, status: 'pending', isDeleted: false },
-      { $set: { status: approve ? 'published' : 'rejected', reviewNote, reviewedBy: req.user._id, reviewedAt: new Date() } },
+      { $set: { status: approve ? 'published' : 'rejected', reviewNote, reviewedBy: req.user._id, reviewedAt }, $push: { reviewHistory: { action: approve ? 'approved' : action === 'return' ? 'returned' : 'rejected', note: reviewNote, reviewerId: req.user._id, reviewedAt } } },
       { new: true, runValidators: true }
     );
     if (!course) return res.status(404).json({ message: 'Không tìm thấy khóa học đang chờ duyệt.' });
     if (approve) await InstructorProfile.updateOne({ userId: course.instructorId }, { $inc: { totalCourses: 1 } });
-    return res.json({ data: course, message: approve ? 'Đã duyệt và xuất bản khóa học.' : 'Đã từ chối khóa học.' });
+    return res.json({ data: course, message: approve ? 'Đã duyệt và xuất bản khóa học.' : action === 'return' ? 'Đã gửi khóa học về cho giảng viên chỉnh sửa.' : 'Đã từ chối khóa học.' });
   } catch (err) { return error(res, err); }
 };
