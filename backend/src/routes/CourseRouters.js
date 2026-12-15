@@ -33,6 +33,8 @@ router.patch('/instructor/courses/:id/lessons/:lessonId', authMiddleware, requir
 router.get('/instructor/stats', authMiddleware, requireInstructor, instructorController.getStats);
 
 router.get('/admin/dashboard', authMiddleware, adminMiddleware, adminDashboardController.getDashboard);
+router.get('/admin/changes/pending', authMiddleware, adminMiddleware, instructorController.pendingCourseChanges);
+router.post('/admin/changes/:type/:id/:action', authMiddleware, adminMiddleware, instructorController.reviewCourseChange);
 router.use('/admin/courses', authMiddleware, adminMiddleware);
 router.get('/admin/courses/pending', authMiddleware, adminMiddleware, instructorController.pendingCourses);
 router.post('/admin/courses/:id/:action', authMiddleware, adminMiddleware, instructorController.reviewCourse);

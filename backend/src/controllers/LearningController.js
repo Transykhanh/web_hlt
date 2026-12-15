@@ -20,8 +20,10 @@ async function getEnrolledCourse(courseId, user) {
 }
 
 async function getOrderedLessons(courseId) {
-  const chapters = await Chapter.find({ courseId }).sort({ order: 1, createdAt: 1 }).lean();
-  const lessons = await Lesson.find({ courseId, isHidden: { $ne: true } }).sort({ order: 1, createdAt: 1 }).lean();
+  const approvalFilter = { $or: [{ approvalStatus: 'approved' }, { approvalStatus: { $exists: false } }] };
+  const chapters = await Chapter.find({ courseId, ...approvalFilter }).sort({ order: 1, createdAt: 1 }).lean();
+  const chaptersWithLessons = chapters.map((chapter) => chapter._id);
+  const lessons = await Lesson.find({ courseId, chapterId: { $in: chaptersWithLessons }, isHidden: { $ne: true }, ...approvalFilter }).sort({ order: 1, createdAt: 1 }).lean();
   const chapterOrder = new Map(chapters.map((chapter, index) => [chapter._id.toString(), index]));
   lessons.sort((a, b) => (chapterOrder.get(a.chapterId.toString()) ?? 0) - (chapterOrder.get(b.chapterId.toString()) ?? 0) || a.order - b.order || new Date(a.createdAt) - new Date(b.createdAt));
   return { chapters, lessons };
@@ -69,7 +71,7 @@ exports.getCourseLearningData = async (req, res) => {
 exports.getLessonContent = async (req, res) => {
   try {
     if (!validId(req.params.lessonId)) return res.status(400).json({ message: 'ID bài học không hợp lệ.' });
-    const lesson = await Lesson.findOne({ _id: req.params.lessonId, isHidden: { $ne: true } }).lean();
+    const lesson = await Lesson.findOne({ _id: req.params.lessonId, isHidden: { $ne: true }, $or: [{ approvalStatus: 'approved' }, { approvalStatus: { $exists: false } }] }).lean();
     if (!lesson) return res.status(404).json({ message: 'Không tìm thấy bài học.' });
     const course = await Course.findOne({ _id: lesson.courseId, status: 'published', isDeleted: false }).select('title').lean();
     if (!course) return res.status(404).json({ message: 'Không tìm thấy khóa học.' });
@@ -78,6 +80,7 @@ exports.getLessonContent = async (req, res) => {
     const { lessons } = await getOrderedLessons(lesson.courseId);
     const progress = enrollment ? await LessonProgress.find({ userId: userId(req), courseId: lesson.courseId }).lean() : [];
     const progressMap = new Map(progress.map((item) => [item.lessonId.toString(), item]));
+    if (!lessons.some((item) => item._id.toString() === lesson._id.toString())) return res.status(404).json({ message: 'Bài học chưa được duyệt hoặc không còn khả dụng.' });
     if (!(await canAccess(lesson, lessons, progressMap))) return res.status(403).json({ message: 'Hoàn thành bài học trước để mở khóa bài này.' });
     const quiz = await Quiz.findOne({ lessonId: lesson._id }).select('title description passScore timeLimit maxAttempts').lean();
     if (quiz) {
@@ -97,13 +100,14 @@ exports.touchLesson = async (req, res) => {
   try {
     const { lessonId } = req.body;
     if (!validId(lessonId)) return res.status(400).json({ message: 'ID bài học không hợp lệ.' });
-    const lesson = await Lesson.findOne({ _id: lessonId, isHidden: { $ne: true } }).lean();
+    const lesson = await Lesson.findOne({ _id: lessonId, isHidden: { $ne: true }, $or: [{ approvalStatus: 'approved' }, { approvalStatus: { $exists: false } }] }).lean();
     if (!lesson) return res.status(404).json({ message: 'Không tìm thấy bài học.' });
     const access = await getEnrolledCourse(lesson.courseId, req.user);
     if (access.error) return res.status(access.error.status).json({ message: access.error.message });
     const { lessons } = await getOrderedLessons(lesson.courseId);
     const progress = await LessonProgress.find({ userId: userId(req), courseId: lesson.courseId }).lean();
     const progressMap = new Map(progress.map((item) => [item.lessonId.toString(), item]));
+    if (!lessons.some((item) => item._id.toString() === lesson._id.toString())) return res.status(404).json({ message: 'Bài học chưa được duyệt hoặc không còn khả dụng.' });
     if (!(await canAccess(lesson, lessons, progressMap))) return res.status(403).json({ message: 'Hoàn thành bài học trước để mở khóa bài này.' });
     const saved = await LessonProgress.findOneAndUpdate(
       { userId: userId(req), courseId: lesson.courseId, lessonId },
@@ -121,13 +125,14 @@ exports.completeLesson = async (req, res) => {
   try {
     const { lessonId } = req.body;
     if (!validId(lessonId)) return res.status(400).json({ message: 'ID bài học không hợp lệ.' });
-    const lesson = await Lesson.findOne({ _id: lessonId, isHidden: { $ne: true } }).lean();
+    const lesson = await Lesson.findOne({ _id: lessonId, isHidden: { $ne: true }, $or: [{ approvalStatus: 'approved' }, { approvalStatus: { $exists: false } }] }).lean();
     if (!lesson) return res.status(404).json({ message: 'Không tìm thấy bài học.' });
     const access = await getEnrolledCourse(lesson.courseId, req.user);
     if (access.error) return res.status(access.error.status).json({ message: access.error.message });
     const { lessons } = await getOrderedLessons(lesson.courseId);
     const progress = await LessonProgress.find({ userId: userId(req), courseId: lesson.courseId }).lean();
     const progressMap = new Map(progress.map((item) => [item.lessonId.toString(), item]));
+    if (!lessons.some((item) => item._id.toString() === lesson._id.toString())) return res.status(404).json({ message: 'Bài học chưa được duyệt hoặc không còn khả dụng.' });
     if (!(await canAccess(lesson, lessons, progressMap))) return res.status(403).json({ message: 'Hoàn thành bài học trước để mở khóa bài này.' });
     const now = new Date();
     const saved = await LessonProgress.findOneAndUpdate(
@@ -157,13 +162,14 @@ exports.getLessonQuiz = async (req, res) => {
     const access = await getEnrolledCourse(quiz.courseId, req.user);
     if (access.error) return res.status(access.error.status).json({ message: access.error.message });
     if (quiz.lessonId) {
-      const lesson = await Lesson.findOne({ _id: quiz.lessonId, isHidden: { $ne: true } }).lean();
+      const lesson = await Lesson.findOne({ _id: quiz.lessonId, isHidden: { $ne: true }, $or: [{ approvalStatus: 'approved' }, { approvalStatus: { $exists: false } }] }).lean();
       if (!lesson) return res.status(404).json({ message: 'Bài học chứa bài kiểm tra không còn khả dụng.' });
       const [{ lessons }, progress] = await Promise.all([
         getOrderedLessons(quiz.courseId),
         LessonProgress.find({ userId: userId(req), courseId: quiz.courseId }).lean(),
       ]);
       const progressMap = new Map(progress.map((item) => [item.lessonId.toString(), item]));
+      if (!lessons.some((item) => item._id.toString() === lesson._id.toString())) return res.status(404).json({ message: 'Bài kiểm tra chưa được duyệt hoặc không còn khả dụng.' });
       if (!(await canAccess(lesson, lessons, progressMap))) return res.status(403).json({ message: 'Hoàn thành bài học trước để mở bài kiểm tra.' });
     }
     const [questions, attempts] = await Promise.all([
@@ -196,13 +202,14 @@ exports.submitQuizResult = async (req, res) => {
     const access = await getEnrolledCourse(quiz.courseId, req.user);
     if (access.error) return res.status(access.error.status).json({ message: access.error.message });
     if (quiz.lessonId) {
-      const lesson = await Lesson.findOne({ _id: quiz.lessonId, isHidden: { $ne: true } }).lean();
+      const lesson = await Lesson.findOne({ _id: quiz.lessonId, isHidden: { $ne: true }, $or: [{ approvalStatus: 'approved' }, { approvalStatus: { $exists: false } }] }).lean();
       if (!lesson) return res.status(404).json({ message: 'Bài học chứa bài kiểm tra không còn khả dụng.' });
       const [{ lessons }, progress] = await Promise.all([
         getOrderedLessons(quiz.courseId),
         LessonProgress.find({ userId: userId(req), courseId: quiz.courseId }).lean(),
       ]);
       const progressMap = new Map(progress.map((item) => [item.lessonId.toString(), item]));
+      if (!lessons.some((item) => item._id.toString() === lesson._id.toString())) return res.status(404).json({ message: 'Bài kiểm tra chưa được duyệt hoặc không còn khả dụng.' });
       if (!(await canAccess(lesson, lessons, progressMap))) return res.status(403).json({ message: 'Hoàn thành bài học trước để mở bài kiểm tra.' });
     }
 

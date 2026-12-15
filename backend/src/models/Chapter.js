@@ -5,6 +5,10 @@ const chapterSchema = new mongoose.Schema({
   title: { type: String, required: true, trim: true },
   description: String,
   order: { type: Number, default: 0 },
+  approvalStatus: { type: String, enum: ['approved', 'pending', 'rejected'], default: 'approved', index: true },
+  approvalNote: { type: String, default: '' },
+  reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  reviewedAt: { type: Date, default: null },
 }, { timestamps: true });
 
 chapterSchema.index({ courseId: 1, order: 1 });
