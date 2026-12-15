@@ -18,6 +18,10 @@ const lessonSchema = new mongoose.Schema({
   isHidden: { type: Boolean, default: false },
   addedAt: { type: Date, default: Date.now },
   order: { type: Number, default: 0 },
+  approvalStatus: { type: String, enum: ['approved', 'pending', 'rejected'], default: 'approved', index: true },
+  approvalNote: { type: String, default: '' },
+  reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  reviewedAt: { type: Date, default: null },
 }, { timestamps: true });
 
 lessonSchema.index({ courseId: 1, chapterId: 1, order: 1 });

@@ -119,7 +119,12 @@ exports.addChapter = async (req, res) => {
     const title = typeof req.body?.title === 'string' ? req.body.title.trim() : '';
     if (!title) return res.status(400).json({ message: 'Tên chương là bắt buộc.' });
     const order = await Chapter.countDocuments({ courseId: course._id });
-    const chapter = await Chapter.create({ courseId: course._id, title, description: req.body.description || '', order });
+    const isPublished = course.status === 'published';
+    const chapter = await Chapter.create({ courseId: course._id, title, description: req.body.description || '', order, approvalStatus: isPublished ? 'pending' : 'approved' });
+    if (isPublished) {
+      course.hasPendingChanges = true;
+      await course.save();
+    }
     return res.status(201).json({ data: chapter });
   } catch (err) { return error(res, err); }
 };
@@ -150,7 +155,7 @@ exports.addLesson = async (req, res) => {
       return res.status(400).json({ message: 'Mỗi câu hỏi cần nội dung, ít nhất hai lựa chọn và một đáp án đúng.' });
     }
     if (lastLesson && order <= lastLesson.order) await Lesson.updateMany({ courseId: course._id, chapterId, order: { $gte: order } }, { $inc: { order: 1 } });
-    const lesson = await Lesson.create({ courseId: course._id, chapterId, title: title.trim(), content, videoUrl, codeExample, attachments: safeAttachments, isPreview: Boolean(isPreview), isHidden: Boolean(isHidden), duration: durationMinutes, order, isNew: isNewlyAdded, isNewlyAdded, addedAt: new Date() });
+    const lesson = await Lesson.create({ courseId: course._id, chapterId, title: title.trim(), content, videoUrl, codeExample, attachments: safeAttachments, isPreview: Boolean(isPreview), isHidden: Boolean(isHidden), duration: durationMinutes, order, isNew: isNewlyAdded, isNewlyAdded, addedAt: new Date(), approvalStatus: isNewlyAdded ? 'pending' : 'approved' });
     if (quiz?.enabled) {
       const passScore = Number(quiz.passScore ?? 60), timeLimit = Number(quiz.timeLimit ?? 0), maxAttempts = Number(quiz.maxAttempts ?? 3);
       if (!Number.isFinite(passScore) || passScore < 0 || passScore > 100 || !Number.isFinite(timeLimit) || timeLimit < 0 || !Number.isInteger(maxAttempts) || maxAttempts < 1) {
@@ -300,6 +305,91 @@ exports.pendingCourses = async (req, res) => {
     });
   }
   catch (err) { return error(res, err); }
+};
+
+exports.pendingCourseChanges = async (_req, res) => {
+  try {
+    const populateCourse = {
+      path: 'courseId',
+      match: { status: 'published', isDeleted: false },
+      select: 'title status instructorId',
+      populate: { path: 'instructorId', select: 'fullName email avatar' },
+    };
+    const [chapters, lessons] = await Promise.all([
+      Chapter.find({ approvalStatus: 'pending' }).populate(populateCourse).sort({ createdAt: 1 }).lean(),
+      Lesson.find({ approvalStatus: 'pending' }).populate(populateCourse).sort({ createdAt: 1 }).lean(),
+    ]);
+    const validChapters = chapters.filter((chapter) => chapter.courseId);
+    const validLessons = lessons.filter((lesson) => lesson.courseId);
+    const instructorIds = [...new Set([...validChapters, ...validLessons].map((item) => item.courseId.instructorId?._id?.toString()).filter(Boolean))];
+    const [profiles, lessonChapters, quizzes] = await Promise.all([
+      InstructorProfile.find({ userId: { $in: instructorIds } }).lean(),
+      Chapter.find({ _id: { $in: validLessons.map((lesson) => lesson.chapterId) } }).select('title approvalStatus').lean(),
+      Quiz.find({ lessonId: { $in: validLessons.map((lesson) => lesson._id) } }).select('lessonId title description passScore timeLimit maxAttempts').lean(),
+    ]);
+    const profileByUser = new Map(profiles.map((profile) => [profile.userId.toString(), profile]));
+    const chapterById = new Map(lessonChapters.map((chapter) => [chapter._id.toString(), chapter]));
+    const quizByLesson = new Map(quizzes.map((quiz) => [quiz.lessonId.toString(), quiz]));
+    const quizIds = quizzes.map((quiz) => quiz._id);
+    const questions = quizIds.length ? await Question.find({ quizId: { $in: quizIds } }).select('quizId type content options correctAnswer explanation points order').sort({ order: 1 }).lean() : [];
+    const questionsByQuiz = new Map();
+    questions.forEach((question) => {
+      const key = question.quizId.toString();
+      questionsByQuiz.set(key, [...(questionsByQuiz.get(key) || []), question]);
+    });
+    const grouped = new Map();
+    const getGroup = (course) => {
+      const key = course._id.toString();
+      if (!grouped.has(key)) {
+        const userId = course.instructorId?._id?.toString();
+        grouped.set(key, { course: { ...course, instructorProfile: profileByUser.get(userId) || null }, newChapters: [], newLessons: [] });
+      }
+      return grouped.get(key);
+    };
+    validChapters.forEach((chapter) => getGroup(chapter.courseId).newChapters.push(chapter));
+    validLessons.forEach((lesson) => {
+      const quiz = quizByLesson.get(lesson._id.toString());
+      getGroup(lesson.courseId).newLessons.push({
+        ...lesson,
+        chapterTitle: chapterById.get(lesson.chapterId.toString())?.title || 'Chương không còn tồn tại',
+        quiz: quiz ? { ...quiz, questions: questionsByQuiz.get(quiz._id.toString()) || [] } : null,
+      });
+    });
+    return res.json({ data: [...grouped.values()] });
+  } catch (err) { return error(res, err); }
+};
+
+exports.reviewCourseChange = async (req, res) => {
+  try {
+    const { type, id, action } = req.params;
+    if (!['chapter', 'lesson'].includes(type) || !['approve', 'reject'].includes(action)) return res.status(404).json({ message: 'Thao tác kiểm duyệt không hợp lệ.' });
+    if (!mongoose.isValidObjectId(id)) return res.status(400).json({ message: 'ID nội dung không hợp lệ.' });
+    const Model = type === 'chapter' ? Chapter : Lesson;
+    const item = await Model.findOne({ _id: id, approvalStatus: 'pending' });
+    if (!item) return res.status(404).json({ message: 'Không tìm thấy nội dung đang chờ duyệt.' });
+    const course = await Course.findOne({ _id: item.courseId, status: 'published', isDeleted: false });
+    if (!course) return res.status(409).json({ message: 'Khóa học không còn ở trạng thái đã xuất bản.' });
+    const approvalNote = typeof req.body?.reviewNote === 'string' ? req.body.reviewNote.trim() : '';
+    if (action === 'reject' && !approvalNote) return res.status(400).json({ message: 'Hãy nhập lý do từ chối.' });
+    item.approvalStatus = action === 'approve' ? 'approved' : 'rejected';
+    item.approvalNote = action === 'reject' ? approvalNote : '';
+    item.reviewedBy = req.user._id;
+    item.reviewedAt = new Date();
+    await item.save();
+    if (type === 'chapter' && action === 'reject') {
+      await Lesson.updateMany(
+        { chapterId: item._id, approvalStatus: 'pending' },
+        { $set: { approvalStatus: 'rejected', approvalNote, reviewedBy: req.user._id, reviewedAt: item.reviewedAt } },
+      );
+    }
+    const [pendingChapters, pendingLessons] = await Promise.all([
+      Chapter.countDocuments({ courseId: course._id, approvalStatus: 'pending' }),
+      Lesson.countDocuments({ courseId: course._id, approvalStatus: 'pending' }),
+    ]);
+    course.hasPendingChanges = pendingChapters + pendingLessons > 0;
+    await course.save();
+    return res.json({ data: item, message: action === 'approve' ? 'Đã duyệt nội dung mới.' : 'Đã gửi phản hồi cho giảng viên.' });
+  } catch (err) { return error(res, err); }
 };
 
 exports.reviewCourse = async (req, res) => {

@@ -86,12 +86,13 @@ exports.getCourseById = async (req, res) => {
     }
 
     // 1. Lấy danh sách chương kèm bài học (sắp xếp theo order)
-    const chapters = await Chapter.find({ courseId: course._id })
+    const approvalFilter = { $or: [{ approvalStatus: 'approved' }, { approvalStatus: { $exists: false } }] };
+    const chapters = await Chapter.find({ courseId: course._id, ...approvalFilter })
       .sort({ order: 1, createdAt: 1 })
       .lean();
 
     const chapterIds = chapters.map((ch) => ch._id);
-    const lessons = await Lesson.find({ chapterId: { $in: chapterIds }, courseId: course._id, isHidden: { $ne: true } })
+    const lessons = await Lesson.find({ chapterId: { $in: chapterIds }, courseId: course._id, isHidden: { $ne: true }, ...approvalFilter })
       .sort({ order: 1, createdAt: 1 })
       .lean();
 

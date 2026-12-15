@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Check, CheckCircle2, Clock3, ExternalLink, FileText, GraduationCap, Search, X, XCircle } from 'lucide-react';
+import { ArrowLeft, Check, CheckCircle2, Clock3, ExternalLink, FileText, GraduationCap, Search, X, XCircle, Layers } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 import './AdminPendingCourses.css';
@@ -100,6 +100,36 @@ function CourseReview({ course, note, setNote, busy, error, review, close }) {
   </div>;
 }
 
+function PendingChangeItem({ item, type, onReview }) {
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const review = async (action) => {
+    setBusy(true);
+    try {
+      const ok = await onReview(type, item._id, action, note);
+      if (ok) setNote('');
+    } finally { setBusy(false); }
+  };
+  return <article className="admin-change-item">
+    <div className="admin-change-item-title"><span className="admin-change-new">MỚI</span><div><b>{type === 'chapter' ? `Chương mới: ${item.title}` : `Bài học mới: ${item.title}`}</b><small>{type === 'lesson' ? `Chương ${item.chapterTitle || '—'} · ${item.duration || 0} phút` : `${item.lessons?.length || 0} bài học`}</small></div></div>
+    {item.videoUrl && <a href={item.videoUrl} target="_blank" rel="noreferrer"><ExternalLink size={13}/> Mở video</a>}
+    {item.attachments?.length > 0 && <span className="admin-change-attachments">{item.attachments.length} tài liệu đính kèm</span>}
+    {item.quiz && <details className="admin-change-quiz"><summary>{item.quiz.title} · {item.quiz.questions?.length || 0} câu hỏi</summary>{item.quiz.questions?.map((question, index) => <p key={question._id}>{index + 1}. {question.content}</p>)}</details>}
+    {item.approvalNote && <p className="admin-change-old-note">Ghi chú trước: {item.approvalNote}</p>}
+    <div className="admin-change-review"><input value={note} onChange={(event) => setNote(event.target.value)} placeholder="Lý do từ chối (bắt buộc khi từ chối)"/><button className="approve" disabled={busy} onClick={() => review('approve')}><Check size={14}/> Duyệt</button><button className="reject" disabled={busy || !note.trim()} onClick={() => review('reject')}><X size={14}/> Từ chối</button></div>
+  </article>;
+}
+
+function PendingChanges({ groups, loading, error, onReview }) {
+  if (loading) return <div className="admin-review-empty">Đang tải thay đổi chờ duyệt…</div>;
+  if (error) return <div className="admin-review-error" role="alert">{error}</div>;
+  if (!groups.length) return <div className="admin-review-empty"><CheckCircle2 size={28}/><b>Không có thay đổi chờ duyệt</b><span>Chương và bài học mới trên khóa đã xuất bản sẽ hiển thị tại đây.</span></div>;
+  return <div className="admin-change-groups">{groups.map(({ course, newChapters, newLessons }) => <article className="admin-change-course" key={course._id}>
+    <header><div><span className="admin-change-published">ĐÃ XUẤT BẢN</span><h3>{course.title}</h3><p>Giảng viên: {course.instructorId?.fullName || 'Giảng viên'} · {course.instructorId?.email || ''}</p></div><span className="admin-change-count">{newChapters.length + newLessons.length} mục mới</span></header>
+    <div className="admin-change-items">{newChapters.map((chapter) => <PendingChangeItem key={`chapter-${chapter._id}`} item={chapter} type="chapter" onReview={onReview}/>)}{newLessons.map((lesson) => <PendingChangeItem key={`lesson-${lesson._id}`} item={lesson} type="lesson" onReview={onReview}/>)}</div>
+  </article>)}</div>;
+}
+
 export default function AdminPendingCourses() {
   const [courses, setCourses] = useState([]);
   const [selected, setSelected] = useState(null);
@@ -111,6 +141,10 @@ export default function AdminPendingCourses() {
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0, totalPages: 1 });
   const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState('courses');
+  const [changeGroups, setChangeGroups] = useState([]);
+  const [changeLoading, setChangeLoading] = useState(false);
+  const [changeError, setChangeError] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -129,6 +163,19 @@ export default function AdminPendingCourses() {
     return () => window.clearTimeout(timer);
   }, [load]);
 
+  const loadChanges = useCallback(async () => {
+    setChangeLoading(true);
+    setChangeError('');
+    try {
+      const { data } = await api.get('/api/admin/changes/pending');
+      setChangeGroups(data.data || []);
+    } catch (requestError) {
+      setChangeError(requestError.response?.data?.message || 'Không tải được danh sách thay đổi.');
+    } finally { setChangeLoading(false); }
+  }, []);
+
+  useEffect(() => { if (tab === 'changes') loadChanges(); }, [tab, loadChanges]);
+
   const review = async (action) => {
     if (action !== 'approve' && !note.trim()) return;
     setBusy(true);
@@ -146,18 +193,31 @@ export default function AdminPendingCourses() {
   };
 
   const pageNumbers = useMemo(() => Array.from({ length: pagination.totalPages }, (_item, index) => index + 1), [pagination.totalPages]);
+  const reviewChange = async (type, id, action, reviewNote) => {
+    try {
+      await api.post(`/api/admin/changes/${type}/${id}/${action}`, { reviewNote });
+      setNotice(action === 'approve' ? 'Đã duyệt nội dung mới.' : 'Đã từ chối và gửi ghi chú cho giảng viên.');
+      await loadChanges();
+    } catch (requestError) {
+      setChangeError(requestError.response?.data?.message || 'Không thể cập nhật nội dung.');
+      return false;
+    }
+  };
 
   return <main className="admin-review-page"><div className="admin-review-shell">
     <header className="admin-review-header"><div><p>KIỂM DUYỆT NỘI DUNG</p><span>Xem nội dung và phản hồi trước khi xuất bản.</span></div><Link to="/admin/courses"><ArrowLeft size={16}/> Quản lý khóa học</Link></header>
     {notice && <div className="admin-review-notice" role="status">{notice}<button onClick={() => setNotice('')} aria-label="Đóng"><X size={16}/></button></div>}
     {error && !selected && <div className="admin-review-error" role="alert">{error}<button onClick={load}>Thử lại</button></div>}
     <section className="admin-review-list">
+      <nav className="admin-review-tabs" aria-label="Loại nội dung chờ duyệt"><button className={tab === 'courses' ? 'active' : ''} onClick={() => setTab('courses')}><GraduationCap size={15}/> Khóa học chờ duyệt</button><button className={tab === 'changes' ? 'active' : ''} onClick={() => setTab('changes')}><Layers size={15}/> Thay đổi chờ duyệt{changeGroups.length > 0 && <small>{changeGroups.reduce((sum, group) => sum + group.newChapters.length + group.newLessons.length, 0)}</small>}</button></nav>
+      {tab === 'courses' ? <>
       <div className="admin-review-list-head"><div><h2>Hàng đợi xét duyệt</h2><span>{pagination.total} khóa học chờ duyệt</span></div><label className="admin-review-search"><Search size={17}/><input value={keyword} onChange={(event) => { setKeyword(event.target.value); setPage(1); }} placeholder="Tìm tên hoặc slug khóa học"/><kbd>⌕</kbd></label></div>
       {loading ? <div className="admin-review-empty">Đang tải danh sách…</div> : courses.length ? <div className="admin-review-cards">{courses.map((course) => <article className="admin-review-card" key={course._id}>
         <div className="admin-review-card-image">{course.thumbnail ? <img src={course.thumbnail} alt="" onError={(event) => { event.currentTarget.style.display = 'none'; }}/> : <BookOpenFallback/>}</div>
         <div className="admin-review-card-content"><div className="admin-review-card-meta"><span>Chờ duyệt</span><small><Clock3 size={13}/> {dateTime(course.submittedAt)}</small></div><h3>{course.title}</h3><p>{course.instructorId?.fullName || 'Giảng viên'} · {course.categoryId?.name || 'Chưa phân loại'}</p><div className="admin-review-card-stats"><span>{course.chapters?.length || 0} chương</span><span>{countLessons(course.chapters)} bài</span><span>{countQuestions(course)} câu quiz</span></div><button onClick={() => { setSelected(course); setNote(''); setError(''); }}>Xem hồ sơ và duyệt</button></div>
       </article>)}</div> : <div className="admin-review-empty"><CheckCircle2 size={30}/><b>{keyword ? 'Không tìm thấy khóa học phù hợp' : 'Không có khóa học chờ duyệt'}</b><span>{keyword ? 'Thử một từ khóa khác.' : 'Khóa học mới gửi sẽ xuất hiện tại đây.'}</span></div>}
       {pagination.totalPages > 1 && <nav className="admin-review-pagination" aria-label="Phân trang">{pageNumbers.map((number) => <button className={page === number ? 'active' : ''} key={number} onClick={() => setPage(number)}>{number}</button>)}</nav>}
+      </> : <PendingChanges groups={changeGroups} loading={changeLoading} error={changeError} onReview={reviewChange}/>}
     </section>
     {selected && <CourseReview course={selected} note={note} setNote={setNote} busy={busy} error={error} review={review} close={() => { if (!busy) setSelected(null); }}/>}
   </div></main>;

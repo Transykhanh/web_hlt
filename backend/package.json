@@ -8,7 +8,8 @@
     "dev": "nodemon server.js",
     "migrate:instructors": "node src/scripts/migrateInstructorProfiles.js",
     "migrate:course-review-fields": "node src/scripts/migrateCourseReviewFields.js",
-    "migrate:lesson-fields": "node src/scripts/migrateLessonFields.js"
+    "migrate:lesson-fields": "node src/scripts/migrateLessonFields.js",
+    "migrate:chapter-lesson-approvals": "node src/scripts/migrateChapterLessonApprovals.js"
   },
   "keywords": [],
   "author": "",

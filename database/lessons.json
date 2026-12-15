@@ -27,7 +27,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -57,7 +61,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -87,7 +95,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -117,7 +129,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -147,7 +163,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -177,7 +197,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -207,7 +231,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -237,7 +265,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -267,7 +299,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -297,7 +333,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -327,7 +367,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -357,7 +401,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -387,7 +435,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -417,7 +469,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -447,7 +503,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -477,7 +537,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -507,7 +571,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -537,7 +605,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -567,7 +639,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -597,7 +673,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -627,7 +707,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -657,7 +741,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -687,7 +775,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -717,7 +809,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -747,7 +843,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -777,7 +877,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -807,7 +911,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -837,7 +945,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -867,7 +979,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -897,7 +1013,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -927,7 +1047,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -957,7 +1081,11 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   },
   {
     "_id": {
@@ -987,6 +1115,10 @@
       "$date": "2026-10-05T03:00:00.000Z"
     },
     "duration": 0,
-    "isNew": false
+    "isNew": false,
+    "approvalStatus": "approved",
+    "approvalNote": "",
+    "reviewedBy": null,
+    "reviewedAt": null
   }
 ]
