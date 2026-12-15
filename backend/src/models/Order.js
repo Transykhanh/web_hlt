@@ -7,7 +7,8 @@ const orderSchema = new mongoose.Schema(
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     courseId: { type: mongoose.Schema.Types.ObjectId, ref: 'Course', required: true },
     amount: { type: Number, required: true },
-    paymentMethod: { type: String, default: 'mock_qr' },
+    paymentMethod: { type: String, enum: ['mock_qr', 'stripe'], default: 'stripe' },
+    stripeSessionId: { type: String, default: null, index: true },
     qrToken: { type: String, required: true, unique: true },
     status: {
       type: String,

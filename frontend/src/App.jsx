@@ -15,6 +15,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import MyCourses from "./pages/MyCourses";
 import MyOrders from "./pages/MyOrders";
 import Quiz from "./pages/Quiz";
+import CheckoutSuccess from "./pages/CheckoutSuccess";
 
 function App() {
     return (
@@ -27,6 +28,7 @@ function App() {
                     <Route path="/my-orders" element={<MyOrders />} />
                     <Route path="/courses/:id" element={<CourseDetail />} />
                     <Route path="/checkout/:id" element={<Checkout />} />
+                    <Route path="/checkout/success" element={<CheckoutSuccess />} />
                 </Route>
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />

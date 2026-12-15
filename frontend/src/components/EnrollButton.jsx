@@ -45,7 +45,8 @@ export default function EnrollButton({ course }) {
       } else {
         // Khóa trả phí → tạo order rồi chuyển tới checkout
         const { data } = await api.post("/api/orders", { courseId: course._id });
-        navigate(`/checkout/${data.data._id}`);
+        if (data.data.checkoutUrl) window.location.assign(data.data.checkoutUrl);
+        else navigate(`/checkout/${data.data._id}`);
       }
     } catch (err) {
       alert(err.response?.data?.message || "Có lỗi xảy ra.");
@@ -69,13 +70,7 @@ export default function EnrollButton({ course }) {
     );
   }
 
-  return (
-    <button className="course-detail-btn course-detail-btn-primary" onClick={handleEnroll} disabled={submitting}>
-      {submitting
-        ? "Đang xử lý..."
-        : course.price === 0
-        ? "Đăng ký miễn phí"
-        : "Mua khóa học"}
-    </button>
-  );
+  return <button className="course-detail-btn course-detail-btn-primary" onClick={() => handleEnroll()} disabled={submitting}>
+    {submitting ? "Đang xử lý..." : course.price === 0 ? "Đăng ký miễn phí" : "Thanh toán"}
+  </button>;
 }

@@ -70,8 +70,9 @@ export default function MyOrders() {
     setBusyId(order._id);
     setError('');
     try {
-      const { data } = await api.post('/api/orders', { courseId });
-      navigate(`/checkout/${data.data._id}`);
+      const { data } = await api.post('/api/orders', { courseId, paymentMethod: 'stripe' });
+      if (data.data.checkoutUrl) window.location.assign(data.data.checkoutUrl);
+      else navigate(`/checkout/${data.data._id}`);
     } catch (err) {
       setError(err.response?.data?.message || 'Không tạo được đơn hàng mới.');
     } finally {
