@@ -8,18 +8,24 @@ const navigation = [
   { label: 'Tổng quan', to: '/admin/dashboard', icon: BarChart3 },
   { label: 'Khóa học', to: '/admin/courses', icon: BookOpen },
   { label: 'Chờ duyệt', to: '/admin/courses/pending', icon: Package, badge: true },
-  { label: 'Người dùng', to: '/admin/dashboard#users', icon: Users },
+  { label: 'Quản lý tài khoản', to: '/admin/users', icon: Users, adminOnly: true },
   { label: 'Giảng viên', to: '/admin/dashboard#instructors', icon: GraduationCap },
   { label: 'Đơn hàng', to: '/admin/dashboard#orders', icon: Package },
   { label: 'Thanh toán', to: '/admin/dashboard#payments', icon: CreditCard },
   { label: 'Đánh giá', to: '/admin/dashboard#reviews', icon: MessageSquareText },
 ];
 
+const readRole = () => {
+  try { const token = localStorage.getItem('token'); const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return payload.role; }
+  catch { return null; }
+};
+
 export default function AdminLayout() {
   const [pendingCount, setPendingCount] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [role, setRole] = useState(readRole);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -30,6 +36,7 @@ export default function AdminLayout() {
   }, [location.pathname]);
 
   useEffect(() => { setDrawerOpen(false); }, [location.pathname]);
+  useEffect(() => { const sync = () => setRole(readRole()); window.addEventListener('authchange', sync); window.addEventListener('storage', sync); return () => { window.removeEventListener('authchange', sync); window.removeEventListener('storage', sync); }; }, []);
 
   const logout = () => {
     localStorage.removeItem('token');
@@ -60,7 +67,7 @@ export default function AdminLayout() {
     <div className="admin-body">
       <aside className={`admin-sidebar${drawerOpen ? ' is-open' : ''}`}>
         <div className="admin-sidebar-heading"><span>QUẢN TRỊ HỆ THỐNG</span><button type="button" aria-label="Đóng menu" onClick={() => setDrawerOpen(false)}><X size={20}/></button></div>
-        <nav aria-label="Điều hướng admin">{navigation.map(renderItem)}<div className="admin-nav-separator"/><span className="admin-nav-item is-disabled" title="Cài đặt admin chưa được bật"><Settings size={18}/><span>Cài đặt</span><small>Sắp có</small></span></nav>
+        <nav aria-label="Điều hướng admin">{navigation.filter((item) => !item.adminOnly || role === 'admin').map(renderItem)}<div className="admin-nav-separator"/><span className="admin-nav-item is-disabled" title="Cài đặt admin chưa được bật"><Settings size={18}/><span>Cài đặt</span><small>Sắp có</small></span></nav>
         <Link className="admin-back-home" to="/"><Home size={17}/> Về trang chủ</Link>
       </aside>
       {drawerOpen && <button className="admin-drawer-backdrop" aria-label="Đóng menu" onClick={() => setDrawerOpen(false)}/>}

@@ -33,7 +33,7 @@ const userSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["active", "inactive", "banned"],
+      enum: ["active", "inactive", "banned", "locked"],
       default: "active",
     },
     avatar: {

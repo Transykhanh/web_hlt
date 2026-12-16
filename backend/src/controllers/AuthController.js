@@ -16,7 +16,7 @@ exports.login = async (req, res) => {
     }
 
     if (user.status !== "active") {
-      return res.status(403).json({ message: "Tài khoản không hoạt động" });
+      return res.status(403).json({ message: "Tài khoản đã bị khóa hoặc vô hiệu hóa. Vui lòng liên hệ quản trị viên." });
     }
 
     user.lastLoginAt = new Date();

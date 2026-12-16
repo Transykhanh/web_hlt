@@ -11,6 +11,8 @@ const UploadRoutes = require('./routes/upload');
 const EnrollmentRoutes = require('./routes/enrollment');
 const OrderRoutes = require('./routes/order');
 const StripeWebhookRoutes = require('./routes/stripeWebhook');
+const UserRoutes = require('./routes/UserRoutes');
+const AdminUserRoutes = require('./routes/AdminUserRoutes');
 
 // Middleware
 app.use(cors());
@@ -18,6 +20,8 @@ app.use('/api/webhooks', StripeWebhookRoutes);
 app.use(express.json());
 app.use('/api', HomeRoutes);
 app.use('/api', CourseRouters);
+app.use('/api/users', UserRoutes);
+app.use('/api/admin/users', AdminUserRoutes);
 app.use('/api/upload', UploadRoutes);
 app.use("/auth", AuthRoutes);
 app.use('/api/enrollments', EnrollmentRoutes);
