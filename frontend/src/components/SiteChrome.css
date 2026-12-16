@@ -17,8 +17,10 @@
 .home-account-trigger { display: inline-flex; align-items: center; gap: 8px; padding: 5px 0; border: 0; color: #1d3557; background: none; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
 .home-account-avatar { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 50%; color: #1d3557; background: #e8eef7; font-size: 10px; font-weight: 750; }
 .home-account-dropdown { position: absolute; top: calc(100% + 13px); right: 0; z-index: 5; min-width: 180px; padding: 7px; border: 1px solid #e4e8ee; border-radius: 10px; background: #fff; box-shadow: 0 12px 26px rgba(24,46,76,.13); }
-.home-account-dropdown a, .home-account-dropdown button { display: block; width: 100%; padding: 9px 10px; border: 0; border-radius: 6px; color: #4c5a6d; background: none; text-align: left; font: inherit; font-size: 12px; text-decoration: none; cursor: pointer; }
+.home-account-dropdown a, .home-account-dropdown button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px; border: 0; border-radius: 6px; color: #4c5a6d; background: none; text-align: left; font: inherit; font-size: 12px; text-decoration: none; cursor: pointer; }
 .home-account-dropdown a:hover, .home-account-dropdown button:hover { color: #c9573b; background: #fff5f1; }
+.home-account-dropdown.student-dropdown { min-width: 226px; }
+.home-account-dropdown .home-account-separator { height: 1px; margin: 5px 8px; background: #e9edf2; }
 .home-menu-toggle { display: none; border: 0; padding: 8px; background: transparent; color: #1d3557; }
 .home-footer { padding: 49px 0 18px; color: #d5deea; background: #14263f; font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif; }
 .home-footer .home-container { width: min(1200px, calc(100% - 48px)); margin: 0 auto; }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronDown, LogOut, Menu, ReceiptText, Star, UserRound, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import "./SiteChrome.css";
 
@@ -20,7 +20,12 @@ export default function SiteHeader() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [session, setSession] = useState(readSession);
   const isLoggedIn = Boolean(session);
-  const isHome = location.pathname === "/";
+  const isStudent = session?.role === "student" && !session?.isInstructor;
+  const accountDestination = session?.isInstructor
+    ? { path: "/instructor/dashboard", label: "Quản lý" }
+    : session?.role === "admin"
+      ? { path: "/admin", label: "Quản lý" }
+      : { path: "/profile", label: "Hồ sơ cá nhân" };
   const isCourses = location.pathname === "/courses";
 
   useEffect(() => {
@@ -58,14 +63,24 @@ export default function SiteHeader() {
           {menuOpen ? <X size={23} /> : <Menu size={23} />}
         </button>
         <nav className={`home-nav${menuOpen ? " is-open" : ""}`} aria-label="Điều hướng chính">
-          <Link className={isHome ? "home-nav-active" : ""} to="/" onClick={closeMenu}>Trang chủ</Link>
           <Link className={isCourses ? "home-nav-active" : ""} to="/courses" onClick={closeMenu}>Khóa học</Link>
           <Link to="/#instructors" onClick={closeMenu}>Giảng viên</Link>
-          <Link to="/#about" onClick={closeMenu}>Về chúng tôi</Link>
           {isLoggedIn ? (
             <div className="home-auth-links home-account-menu">
               <button className="home-account-trigger" type="button" aria-expanded={accountOpen} onClick={() => setAccountOpen((open) => !open)}><span className="home-account-avatar">HV</span><span>Tài khoản</span><ChevronDown size={15} /></button>
-              {accountOpen && <div className="home-account-dropdown"><Link to="/profile" onClick={() => { setAccountOpen(false); closeMenu(); }}>Hồ sơ cá nhân</Link><Link to="/my-courses" onClick={() => { setAccountOpen(false); closeMenu(); }}>Khóa học của tôi</Link><Link to="/my-orders" onClick={() => { setAccountOpen(false); closeMenu(); }}>Đơn hàng của tôi</Link>{session?.isInstructor && <Link to="/instructor/dashboard" onClick={() => { setAccountOpen(false); closeMenu(); }}>Không gian giảng viên</Link>}{session?.role === "admin" && <><Link to="/admin/courses/pending" onClick={() => { setAccountOpen(false); closeMenu(); }}>Duyệt khóa học</Link><Link to="/admin/courses" onClick={() => { setAccountOpen(false); closeMenu(); }}>Quản lý khóa học</Link></>}<button onClick={logout}>Đăng xuất</button></div>}
+              {accountOpen && <div className={`home-account-dropdown${isStudent ? " student-dropdown" : ""}`}>
+                {isStudent ? <>
+                  <Link to="/profile" onClick={() => { setAccountOpen(false); closeMenu(); }}><UserRound size={16}/>Hồ sơ cá nhân</Link>
+                  <Link to="/my-courses" onClick={() => { setAccountOpen(false); closeMenu(); }}><BookOpen size={16}/>Khóa học của tôi</Link>
+                  <Link to="/my-orders" onClick={() => { setAccountOpen(false); closeMenu(); }}><ReceiptText size={16}/>Đơn hàng của tôi</Link>
+                  <Link to="/my-reviews" onClick={() => { setAccountOpen(false); closeMenu(); }}><Star size={16}/>Đánh giá của tôi</Link>
+                  <div className="home-account-separator" role="separator" />
+                  <button onClick={logout}><LogOut size={16}/>Đăng xuất</button>
+                </> : <>
+                  <Link to={accountDestination.path} onClick={() => { setAccountOpen(false); closeMenu(); }}>{accountDestination.label}</Link>
+                  <button onClick={logout}>Đăng xuất</button>
+                </>}
+              </div>}
             </div>
           ) : (
             <div className="home-auth-links"><Link className="home-login-link" to="/login" onClick={closeMenu}>Đăng nhập</Link><Link className="home-login-button" to="/register" onClick={closeMenu}>Bắt đầu học <ArrowRight size={16} /></Link></div>

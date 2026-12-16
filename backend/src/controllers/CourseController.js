@@ -209,3 +209,15 @@ exports.getCourseById = async (req, res) => {
     res.status(500).json({ message: 'Lỗi máy chủ' });
   }
 };
+
+exports.getMyReviews = async (req, res) => {
+  try {
+    const reviews = await Review.find({ userId: req.user._id })
+      .populate('courseId', 'title thumbnail')
+      .sort({ createdAt: -1 })
+      .lean();
+    res.json({ data: reviews });
+  } catch (error) {
+    res.status(500).json({ message: 'Không thể tải đánh giá của bạn.' });
+  }
+};

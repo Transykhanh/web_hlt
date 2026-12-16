@@ -17,7 +17,7 @@ const authMiddleware = async (req, res, next) => {
     const user = await User.findById(decoded.id);
 
     // 4. Kiểm tra user còn tồn tại và còn hoạt động
-    if (!user) {
+    if (!user || user.isDeleted) {
       return res.status(401).json({ message: "Tài khoản không tồn tại" });
     }
     if (user.status !== "active") {

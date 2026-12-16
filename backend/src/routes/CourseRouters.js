@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const getCourses = require('../controllers/CourseController').getCourses;
 const getCourseById = require('../controllers/CourseController').getCourseById;
+const getMyReviews = require('../controllers/CourseController').getMyReviews;
 const adminController = require('../controllers/AdminCourseController');
 const authMiddleware = require('../middlewares/AuthMiddleware');
 const adminMiddleware = require('../middlewares/AdminMiddleware');
@@ -10,6 +11,7 @@ const adminDashboardController = require('../controllers/AdminDashboardControlle
 const learningController = require('../controllers/LearningController');
 
 router.get('/courses', getCourses);
+router.get('/reviews/me', authMiddleware, getMyReviews);
 router.get('/courses/:id/learn', authMiddleware, learningController.getCourseLearningData);
 router.get('/courses/:id', getCourseById);
 router.get('/lessons/:lessonId/content', authMiddleware, learningController.getLessonContent);

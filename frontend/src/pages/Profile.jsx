@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
+import AvatarUpload from "../components/AvatarUpload";
 import "./Profile.css";
 
 const emptyProfile = { bio: "", expertise: [], socialLinks: { website: "", linkedin: "", github: "" } };
 const errorMessage = (error) => error.response?.data?.message || "Đã xảy ra lỗi. Vui lòng thử lại.";
 
-export default function Profile() {
+export default function Profile({ embedded = false }) {
   const navigate = useNavigate();
+  const profilePath = embedded ? "/instructor/profile" : "/profile";
   const [user, setUser] = useState(null);
   const [instructorProfile, setInstructorProfile] = useState(emptyProfile);
   const [expertiseText, setExpertiseText] = useState("");
@@ -18,7 +20,7 @@ export default function Profile() {
 
   useEffect(() => {
     if (!localStorage.getItem("token")) {
-      navigate(`/login?redirect=${encodeURIComponent("/profile")}`, { replace: true });
+      navigate(`/login?redirect=${encodeURIComponent(profilePath)}`, { replace: true });
       return;
     }
     api.get("/api/users/me").then(({ data }) => {
@@ -26,10 +28,10 @@ export default function Profile() {
       setInstructorProfile({ ...emptyProfile, ...(data.instructorProfile || {}), socialLinks: { ...emptyProfile.socialLinks, ...(data.instructorProfile?.socialLinks || {}) } });
       setExpertiseText((data.instructorProfile?.expertise || []).join(", "));
     }).catch((error) => {
-      if (error.response?.status === 401) navigate(`/login?redirect=${encodeURIComponent("/profile")}`, { replace: true });
+      if (error.response?.status === 401) navigate(`/login?redirect=${encodeURIComponent(profilePath)}`, { replace: true });
       else setProblem(errorMessage(error));
     }).finally(() => setLoading(false));
-  }, [navigate]);
+  }, [navigate, profilePath]);
 
   const updateField = (field, value) => setUser((current) => ({ ...current, [field]: value }));
   const updateSocial = (field, value) => setInstructorProfile((current) => ({ ...current, socialLinks: { ...current.socialLinks, [field]: value } }));
@@ -54,18 +56,18 @@ export default function Profile() {
     finally { setSaving(false); }
   };
 
-  if (loading) return <main className="profile-page"><p className="profile-loading">Đang tải hồ sơ...</p></main>;
-  if (!user) return <main className="profile-page"><div className="profile-card"><h1>Hồ sơ cá nhân</h1>{problem && <p className="profile-message error">{problem}</p>}</div></main>;
+  const Page = embedded ? "div" : "main";
+  if (loading) return <Page className={`profile-page${embedded ? " profile-page-embedded" : ""}`}><p className="profile-loading">Đang tải hồ sơ...</p></Page>;
+  if (!user) return <Page className={`profile-page${embedded ? " profile-page-embedded" : ""}`}><div className="profile-card"><h1>Hồ sơ cá nhân</h1>{problem && <p className="profile-message error">{problem}</p>}</div></Page>;
 
-  return <main className="profile-page"><div className="profile-shell">
-    <header className="profile-heading"><span>TÀI KHOẢN</span><h1>Hồ sơ cá nhân</h1><p>Quản lý thông tin hiển thị trên CodeLearn.</p></header>
+  return <Page className={`profile-page${embedded ? " profile-page-embedded" : ""}`}><div className="profile-shell">
+    <header className="profile-heading"><span>{user.isInstructor ? "KHÔNG GIAN GIẢNG VIÊN" : "TÀI KHOẢN"}</span><h1>{user.isInstructor ? "Hồ sơ giảng viên" : "Hồ sơ cá nhân"}</h1><p>{user.isInstructor ? "Cập nhật thông tin cá nhân và chuyên môn hiển thị cùng khóa học." : "Quản lý thông tin hiển thị trên CodeLearn."}</p></header>
     {notice && <p className="profile-message success" role="status">{notice}</p>}{problem && <p className="profile-message error" role="alert">{problem}</p>}
     <form className="profile-card" onSubmit={save}>
       <section className="profile-section"><h2>Thông tin cá nhân</h2>
         <label>Email<input type="email" value={user.email} readOnly /></label>
         <label>Họ và tên<input type="text" value={user.fullName} onChange={(event) => updateField("fullName", event.target.value)} required /></label>
-        <label>Ảnh đại diện<input type="text" value={user.avatar || ""} onChange={(event) => updateField("avatar", event.target.value)} placeholder="Đường dẫn ảnh đại diện" /></label>
-        {user.avatar && <img className="profile-avatar-preview" src={user.avatar} alt="Ảnh đại diện" onError={(event) => { event.currentTarget.style.display = "none"; }} />}
+        <AvatarUpload value={user.avatar || ""} onChange={(avatar) => updateField("avatar", avatar)} />
       </section>
       {user.isInstructor && <section className="profile-section"><h2>Hồ sơ giảng viên</h2>
         <label>Giới thiệu<textarea rows="5" value={instructorProfile.bio || ""} onChange={(event) => setInstructorProfile((current) => ({ ...current, bio: event.target.value }))} /></label>
@@ -74,5 +76,5 @@ export default function Profile() {
       </section>}
       <div className="profile-actions"><button type="submit" disabled={saving}>{saving ? "Đang lưu..." : "Lưu thay đổi"}</button></div>
     </form>
-  </div></main>;
+  </div></Page>;
 }

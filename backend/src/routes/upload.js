@@ -51,6 +51,24 @@ router.post("/course-thumbnail", authMiddleware, (req, res, next) => {
   }
 });
 
+router.post("/avatar", authMiddleware, upload.single("image"), async (req, res) => {
+  if (!req.file) return res.status(400).json({ message: "Bạn chưa chọn ảnh đại diện." });
+
+  try {
+    const result = await new Promise((resolve, reject) => {
+      const stream = cloudinary.uploader.upload_stream(
+        { folder: "web_hlt/avatars", resource_type: "image" },
+        (error, uploaded) => (error ? reject(error) : resolve(uploaded))
+      );
+      stream.end(req.file.buffer);
+    });
+    return res.json({ url: result.secure_url, publicId: result.public_id });
+  } catch (error) {
+    console.error("Cloudinary avatar upload failed:", error.message, error.http_code || error.name);
+    return res.status(502).json({ message: "Không thể tải ảnh đại diện lên Cloudinary.", code: error.http_code || error.name });
+  }
+});
+
 router.post('/lesson-material', authMiddleware, (req, res, next) => {
   if (req.user?.role === 'admin' || req.user?.isInstructor) return next();
   return res.status(403).json({ message: 'Chỉ giảng viên mới được tải tài liệu bài học lên.' });
