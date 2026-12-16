@@ -14,6 +14,14 @@ const paymentSchema = new mongoose.Schema(
     },
     paidAt: { type: Date, default: null },
     failReason: { type: String, default: null },
+    receiptEmailStatus: {
+      type: String,
+      enum: ['pending', 'sending', 'sent', 'failed'],
+      default: 'pending',
+    },
+    receiptEmailSentAt: { type: Date, default: null },
+    receiptEmailAttemptedAt: { type: Date, default: null },
+    receiptEmailError: { type: String, default: null, select: false },
   },
   { timestamps: true }
 );

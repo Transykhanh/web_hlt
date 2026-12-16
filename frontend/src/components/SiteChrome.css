@@ -49,3 +49,7 @@
   .home-footer-brand-column { grid-column: 1/-1; }
   .home-footer-bottom { flex-direction: column; gap: 5px; }
 }
+
+.home-account-avatar{position:relative;overflow:hidden}.home-account-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.home-account-trigger>span:nth-child(2){max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.home-account-dropdown{transform-origin:top right;animation:home-account-drop .16s ease-out both}@keyframes home-account-drop{from{opacity:0;transform:translateY(-5px) scaleY(.96)}to{opacity:1;transform:translateY(0) scaleY(1)}}
+.home-account-dropdown{top:calc(100% + 4px)}.home-account-dropdown:before{position:absolute;top:-8px;right:0;left:0;height:8px;content:''}
+@media(max-width:767px){.home-account-dropdown:before{display:none}}
