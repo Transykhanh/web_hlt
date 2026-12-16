@@ -36,6 +36,11 @@ const userSchema = new mongoose.Schema(
       enum: ["active", "inactive", "banned", "locked"],
       default: "active",
     },
+    isDeleted: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
     avatar: {
       type: String,
       default: "/images/avatars/default.png",

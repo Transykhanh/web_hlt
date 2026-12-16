@@ -11,7 +11,7 @@ exports.login = async (req, res) => {
     }
 
     const user = await User.findOne({ email }).select("+password");
-    if (!user || !(await user.comparePassword(password))) {
+    if (!user || user.isDeleted || !(await user.comparePassword(password))) {
       return res.status(401).json({ message: "Sai email hoặc mật khẩu" });
     }
 

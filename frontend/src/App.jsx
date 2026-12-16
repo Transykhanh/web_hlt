@@ -10,10 +10,12 @@ import AdminCourses from "./pages/AdminCourses";
 import Checkout from "./pages/Checkout";
 import Learn from "./pages/Learn";
 import InstructorDashboard from "./pages/InstructorDashboard";
+import InstructorProfile from "./pages/InstructorProfile";
 import AdminPendingCourses from "./pages/AdminPendingCourses";
 import AdminDashboard from "./pages/AdminDashboard";
 import MyCourses from "./pages/MyCourses";
 import MyOrders from "./pages/MyOrders";
+import MyReviews from "./pages/MyReviews";
 import Quiz from "./pages/Quiz";
 import CheckoutSuccess from "./pages/CheckoutSuccess";
 import Profile from "./pages/Profile";
@@ -28,6 +30,7 @@ function App() {
                     <Route path="/courses" element={<Course />} />
                     <Route path="/my-courses" element={<MyCourses />} />
                     <Route path="/my-orders" element={<MyOrders />} />
+                    <Route path="/my-reviews" element={<MyReviews />} />
                     <Route path="/profile" element={<Profile />} />
                     <Route path="/courses/:id" element={<CourseDetail />} />
                     <Route path="/checkout/:id" element={<Checkout />} />
@@ -47,6 +50,7 @@ function App() {
                 </Route>
                 <Route path="/instructor/dashboard" element={<InstructorDashboard />} />
                 <Route path="/instructor/courses" element={<InstructorDashboard coursesOnly />} />
+                <Route path="/instructor/profile" element={<InstructorProfile />} />
             </Routes>
         </BrowserRouter>
     );
