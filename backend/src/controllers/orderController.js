@@ -299,7 +299,10 @@ exports.getOrderBySession = async (req, res) => {
       .populate('courseId', 'title thumbnail slug')
       .lean();
     if (!order) return res.status(404).json({ message: 'Không tìm thấy đơn thanh toán.' });
-    res.json({ data: order });
+    const payment = await Payment.findOne({ orderId: order._id })
+      .select('receiptEmailStatus receiptEmailSentAt')
+      .lean();
+    res.json({ data: { ...order, payment } });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

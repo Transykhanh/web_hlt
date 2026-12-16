@@ -1,7 +1,9 @@
 const Stripe = require('stripe');
 const Order = require('../models/Order');
 const Payment = require('../models/Payment');
+const User = require('../models/User');
 const { ensureEnrollment } = require('../services/enrollmentService');
+const { sendPaymentReceipt } = require('../services/mailService');
 
 function getStripeClient() {
   if (!process.env.STRIPE_SECRET_KEY) throw new Error('STRIPE_SECRET_KEY is not configured.');
@@ -77,6 +79,52 @@ exports.stripeWebhook = async (req, res) => {
         courseId: order.courseId,
         orderId: order._id,
       });
+
+      const existingPayment = await Payment.findOne({ orderId: order._id }).lean();
+      if (existingPayment?.receiptEmailStatus !== 'sent') {
+        const staleSendingBefore = new Date(Date.now() - 5 * 60 * 1000);
+        const claimedPayment = await Payment.findOneAndUpdate({
+          orderId: order._id,
+          $or: [
+            { receiptEmailStatus: { $in: ['pending', 'failed'] } },
+            { receiptEmailStatus: { $exists: false } },
+            { receiptEmailStatus: 'sending', receiptEmailAttemptedAt: { $lt: staleSendingBefore } },
+          ],
+        }, {
+          $set: {
+            receiptEmailStatus: 'sending',
+            receiptEmailAttemptedAt: new Date(),
+            receiptEmailError: null,
+          },
+        }, { new: true }).lean();
+
+        if (!claimedPayment) {
+          const latestPayment = await Payment.findOne({ orderId: order._id }).lean();
+          if (latestPayment?.receiptEmailStatus !== 'sent') {
+            throw new Error('Receipt email is already being delivered.');
+          }
+        } else {
+          try {
+            const [user, populatedOrder] = await Promise.all([
+              User.findById(order.userId).lean(),
+              Order.findById(order._id).populate('courseId', 'title').lean(),
+            ]);
+            await sendPaymentReceipt({ ...populatedOrder, paidAt }, user, claimedPayment);
+            await Payment.updateOne({ orderId: order._id, receiptEmailStatus: 'sending' }, {
+              $set: { receiptEmailStatus: 'sent', receiptEmailSentAt: new Date(), receiptEmailError: null },
+            });
+            console.log('[Stripe Webhook] Payment receipt email sent:', user.email);
+          } catch (mailError) {
+            await Payment.updateOne({ orderId: order._id, receiptEmailStatus: 'sending' }, {
+              $set: {
+                receiptEmailStatus: 'failed',
+                receiptEmailError: String(mailError.message || 'Email delivery failed').slice(0, 500),
+              },
+            });
+            throw mailError;
+          }
+        }
+      }
 
       console.log('[Stripe Webhook] Đã xử lý thanh toán:', order.orderCode);
     } catch (err) {

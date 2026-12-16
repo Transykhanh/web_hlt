@@ -48,6 +48,8 @@ const userSchema = new mongoose.Schema(
     lastLoginAt: {
       type: Date,
     },
+    resetToken: { type: String, default: null, select: false },
+    resetTokenExpires: { type: Date, default: null, select: false },
   },
   {
     timestamps: true, // tự tạo createdAt và updatedAt

@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, BookOpen, ChevronDown, LogOut, Menu, ReceiptText, Star, UserRound, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
+import api from "../services/api";
 import "./SiteChrome.css";
 
 const readSession = () => {
@@ -19,6 +20,8 @@ export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [session, setSession] = useState(readSession);
+  const [accountUser, setAccountUser] = useState(null);
+  const accountCloseTimer = useRef(null);
   const isLoggedIn = Boolean(session);
   const isStudent = session?.role === "student" && !session?.isInstructor;
   const accountDestination = session?.isInstructor
@@ -35,7 +38,32 @@ export default function SiteHeader() {
   }, []);
 
   useEffect(() => {
-    const syncSession = () => setSession(readSession());
+    if (!session) {
+      return undefined;
+    }
+    let active = true;
+    const loadAccount = () => api.get("/api/users/me").then(({ data }) => {
+      if (active) setAccountUser(data.user || null);
+    }).catch(() => {
+      if (active) setAccountUser(null);
+    });
+    const onProfileChange = () => { void loadAccount(); };
+    void loadAccount();
+    window.addEventListener("profilechange", onProfileChange);
+    return () => {
+      active = false;
+      window.removeEventListener("profilechange", onProfileChange);
+    };
+  }, [session]);
+
+  useEffect(() => () => window.clearTimeout(accountCloseTimer.current), []);
+
+  useEffect(() => {
+    const syncSession = () => {
+      const nextSession = readSession();
+      setSession(nextSession);
+      if (!nextSession) setAccountUser(null);
+    };
     window.addEventListener("authchange", syncSession);
     window.addEventListener("storage", syncSession);
     return () => {
@@ -45,9 +73,19 @@ export default function SiteHeader() {
   }, []);
 
   const closeMenu = () => setMenuOpen(false);
+  const openAccountMenu = () => {
+    window.clearTimeout(accountCloseTimer.current);
+    setAccountOpen(true);
+  };
+  const scheduleAccountClose = () => {
+    window.clearTimeout(accountCloseTimer.current);
+    accountCloseTimer.current = window.setTimeout(() => setAccountOpen(false), 300);
+  };
   const logout = () => {
+    window.clearTimeout(accountCloseTimer.current);
     localStorage.removeItem("token");
     setSession(null);
+    setAccountUser(null);
     window.dispatchEvent(new Event("authchange"));
     setAccountOpen(false);
     closeMenu();
@@ -66,8 +104,8 @@ export default function SiteHeader() {
           <Link className={isCourses ? "home-nav-active" : ""} to="/courses" onClick={closeMenu}>Khóa học</Link>
           <Link to="/#instructors" onClick={closeMenu}>Giảng viên</Link>
           {isLoggedIn ? (
-            <div className="home-auth-links home-account-menu">
-              <button className="home-account-trigger" type="button" aria-expanded={accountOpen} onClick={() => setAccountOpen((open) => !open)}><span className="home-account-avatar">HV</span><span>Tài khoản</span><ChevronDown size={15} /></button>
+            <div className="home-auth-links home-account-menu" onMouseEnter={openAccountMenu} onMouseLeave={scheduleAccountClose} onKeyDown={(event) => { if (event.key === "Escape") setAccountOpen(false); }}>
+              <button className="home-account-trigger" type="button" aria-expanded={accountOpen} onClick={() => { if (window.matchMedia("(hover: hover)").matches) openAccountMenu(); else setAccountOpen((open) => !open); }}><span className="home-account-avatar">{accountUser?.fullName?.slice(0, 1) || "HV"}{accountUser?.avatar && <img src={accountUser.avatar} alt="" onError={(event) => { event.currentTarget.style.display = "none"; }}/>}</span><span>{accountUser?.fullName || "Tài khoản"}</span><ChevronDown size={15} /></button>
               {accountOpen && <div className={`home-account-dropdown${isStudent ? " student-dropdown" : ""}`}>
                 {isStudent ? <>
                   <Link to="/profile" onClick={() => { setAccountOpen(false); closeMenu(); }}><UserRound size={16}/>Hồ sơ cá nhân</Link>

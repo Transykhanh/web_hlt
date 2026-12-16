@@ -20,6 +20,7 @@ import Quiz from "./pages/Quiz";
 import CheckoutSuccess from "./pages/CheckoutSuccess";
 import Profile from "./pages/Profile";
 import AdminUsers from "./pages/AdminUsers";
+import ForgotPassword from "./pages/ForgotPassword";
 
 function App() {
     return (
@@ -37,6 +38,7 @@ function App() {
                     <Route path="/checkout/success" element={<CheckoutSuccess />} />
                 </Route>
                 <Route path="/login" element={<Login />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/learn/:courseId" element={<Learn />} />
                 <Route path="/learn/:courseId/lesson/:lessonId" element={<Learn />} />
