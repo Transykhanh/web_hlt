@@ -135,11 +135,15 @@ exports.getCourseById = async (req, res) => {
 
     // 4. Kiểm tra trạng thái đăng ký của user hiện tại (nếu có auth)
     let enrollmentInfo = null;
+    let myReview = null;
+    let canReview = false;
     if (req.user) {
-      const enrollment = await Enrollment.findOne({
-        userId: req.user._id,
-        courseId: course._id,
-      }).lean();
+      const [enrollment, userReview] = await Promise.all([
+        Enrollment.findOne({ userId: req.user._id, courseId: course._id }).lean(),
+        Review.findOne({ userId: req.user._id, courseId: course._id }).lean(),
+      ]);
+      myReview = userReview;
+      canReview = ['active', 'completed'].includes(enrollment?.status);
 
       if (enrollment) {
         const totalLessons = await Lesson.countDocuments({ courseId: course._id });
@@ -202,6 +206,8 @@ exports.getCourseById = async (req, res) => {
             }
           : null,
         enrollment: enrollmentInfo,
+        myReview,
+        canReview,
       },
     });
   } catch (err) {

@@ -14,6 +14,7 @@ const StripeWebhookRoutes = require('./routes/stripeWebhook');
 const UserRoutes = require('./routes/UserRoutes');
 const AdminUserRoutes = require('./routes/AdminUserRoutes');
 const passwordResetRoutes = require('./routes/passwordReset');
+const reviewRoutes = require('./routes/ReviewRoutes');
 
 // Middleware
 app.use(cors());
@@ -28,6 +29,7 @@ app.use("/auth", AuthRoutes);
 app.use('/api/enrollments', EnrollmentRoutes);
 app.use('/api/orders', OrderRoutes);
 app.use('/api/password-reset', passwordResetRoutes);
+app.use('/api/reviews', reviewRoutes);
 
 // API kiểm tra
 app.get('/', (req, res) => {
