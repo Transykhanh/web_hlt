@@ -1,9 +1,9 @@
 const router = require('express').Router();
 const getCourses = require('../controllers/CourseController').getCourses;
 const getCourseById = require('../controllers/CourseController').getCourseById;
-const getMyReviews = require('../controllers/CourseController').getMyReviews;
 const adminController = require('../controllers/AdminCourseController');
 const authMiddleware = require('../middlewares/AuthMiddleware');
+const optionalAuthMiddleware = require('../middlewares/OptionalAuthMiddleware');
 const adminMiddleware = require('../middlewares/AdminMiddleware');
 const requireInstructor = require('../middlewares/requireInstructor');
 const instructorController = require('../controllers/InstructorCourseController');
@@ -11,9 +11,8 @@ const adminDashboardController = require('../controllers/AdminDashboardControlle
 const learningController = require('../controllers/LearningController');
 
 router.get('/courses', getCourses);
-router.get('/reviews/me', authMiddleware, getMyReviews);
 router.get('/courses/:id/learn', authMiddleware, learningController.getCourseLearningData);
-router.get('/courses/:id', getCourseById);
+router.get('/courses/:id', optionalAuthMiddleware, getCourseById);
 router.get('/lessons/:lessonId/content', authMiddleware, learningController.getLessonContent);
 router.post('/lesson-progress/touch', authMiddleware, learningController.touchLesson);
 router.post('/lesson-progress', authMiddleware, learningController.completeLesson);

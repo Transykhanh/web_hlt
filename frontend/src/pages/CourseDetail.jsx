@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
     ArrowLeft,
@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import api from "../services/api";
 import EnrollButton from "../components/EnrollButton";
+import ReviewSection from "../components/ReviewSection";
 import "./CourseDetail.css";
 
 const levelLabels = {
@@ -27,15 +28,6 @@ const formatPrice = (price) => {
         currency: "VND",
         maximumFractionDigits: 0,
     }).format(price);
-};
-
-const formatDate = (isoString) => {
-    if (!isoString) return "";
-    return new Date(isoString).toLocaleDateString("vi-VN", {
-        day: "numeric",
-        month: "numeric",
-        year: "numeric",
-    });
 };
 
 const stars = (rating) => {
@@ -247,61 +239,14 @@ function CourseDetail() {
                         })}
                     </div>
                 </div>
-
-                {/* Đánh giá */}
-                <div className="course-detail-section">
-                    <div className="course-detail-reviews-header">
-                        <h3>Đánh giá</h3>
-                        <span className="course-detail-reviews-count">
-                            ({course.reviews?.totalReviews || 0})
-                        </span>
-                    </div>
-                    {course.reviews?.recentReviews && course.reviews.recentReviews.length > 0 ? (
-                        <div className="course-detail-reviews-list">
-                            {course.reviews.recentReviews.map((review) => (
-                                <div key={review._id} className="course-detail-review-item">
-                                    <div className="course-detail-review-header">
-                                        <div className="course-detail-review-avatar">
-                                            {review.user?.avatar ? (
-                                                <img src={review.user.avatar} alt="" />
-                                            ) : (
-                                                <span className="course-detail-review-avatar-default">
-                                                    {review.user?.fullName?.charAt(0) || "U"}
-                                                </span>
-                                            )}
-                                        </div>
-                                        <div className="course-detail-review-meta">
-                                            <span className="course-detail-review-author">
-                                                {review.user?.fullName || "Người dùng"}
-                                            </span>
-                                            <div className="course-detail-review-rating">
-                                                {stars(review.rating).map((type, i) => (
-                                                    <span
-                                                        key={i}
-                                                        className={`course-detail-star ${type}`}
-                                                        aria-hidden="true"
-                                                    >
-                                                        ★
-                                                    </span>
-                                                ))}
-                                            </div>
-                                            <span className="course-detail-review-date">
-                                                {formatDate(review.createdAt)}
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <p className="course-detail-review-comment">
-                                        {review.comment}
-                                    </p>
-                                </div>
-                            ))}
-                        </div>
-                    ) : (
-                        <div className="course-detail-reviews-empty">
-                            Chưa có đánh giá nào. Hãy là người đầu tiên đánh giá khóa học này.
-                        </div>
-                    )}
-                </div>
+                <ReviewSection
+                    key={id}
+                    courseId={id}
+                    reviews={course.reviews}
+                    canReview={course.canReview}
+                    myReview={course.myReview}
+                    onReviewChange={loadCourse}
+                />
 
                 {/* Quiz */}
                 {course.quiz && (
