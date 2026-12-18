@@ -126,6 +126,7 @@ function CourseDetail() {
                     <img
                         src={course.thumbnail}
                         alt={course.title}
+                        onError={(event) => { event.currentTarget.style.display = "none"; }}
                         className="course-detail-thumbnail"
                         loading="lazy"
                     />

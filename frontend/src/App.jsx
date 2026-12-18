@@ -21,6 +21,7 @@ import CheckoutSuccess from "./pages/CheckoutSuccess";
 import Profile from "./pages/Profile";
 import AdminUsers from "./pages/AdminUsers";
 import ForgotPassword from "./pages/ForgotPassword";
+import AdminInstructorRequests from "./pages/AdminInstructorRequests";
 
 function App() {
     return (
@@ -49,6 +50,7 @@ function App() {
                     <Route path="courses" element={<AdminCourses />} />
                     <Route path="courses/pending" element={<AdminPendingCourses />} />
                     <Route path="users" element={<AdminUsers />} />
+                    <Route path="instructor-requests" element={<AdminInstructorRequests />} />
                 </Route>
                 <Route path="/instructor/dashboard" element={<InstructorDashboard />} />
                 <Route path="/instructor/courses" element={<InstructorDashboard coursesOnly />} />

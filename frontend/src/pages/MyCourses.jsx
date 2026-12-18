@@ -15,12 +15,12 @@ function CourseCard({ enrollment, onCancel, cancelling }) {
   const completeDate = enrollment.completedAt || (enrollment.status === 'completed' ? enrollment.updatedAt : null);
   return <article className="my-course-card">
     <Link className="my-course-image" to={continueUrl} aria-label={`Vào học ${course.title}`}>
-      {course.thumbnail ? <img src={course.thumbnail} alt=""/> : <span><BookOpen size={34}/></span>}
+      {course.thumbnail ? <img src={course.thumbnail} alt="" onError={(event) => { event.currentTarget.style.display = "none"; }}/> : <span><BookOpen size={34}/></span>}
       <b className={`my-course-badge ${enrollment.status === 'cancelled' ? 'cancelled' : enrollment.status === 'completed' ? 'done' : percent > 0 ? 'learning' : 'new'}`}>{statusLabel(enrollment)}</b>
     </Link>
     <div className="my-course-body">
       <Link className="my-course-title" to={continueUrl}>{course.title}</Link>
-      <div className="my-course-instructor"><span className="my-instructor-avatar">{enrollment.instructor?.avatar ? <img src={enrollment.instructor.avatar} alt=""/> : enrollment.instructor?.fullName?.slice(0, 1) || <GraduationCap size={13}/>}</span><span>{enrollment.instructor?.fullName || 'Giảng viên'}</span><i>·</i><span>{money(course.price)}</span></div>
+      <div className="my-course-instructor"><span className="my-instructor-avatar">{enrollment.instructor?.avatar ? <img src={enrollment.instructor.avatar} alt="" onError={(event) => { event.currentTarget.style.display = "none"; }}/> : enrollment.instructor?.fullName?.slice(0, 1) || <GraduationCap size={13}/>}</span><span>{enrollment.instructor?.fullName || 'Giảng viên'}</span><i>·</i><span>{money(course.price)}</span></div>
       <div className="my-course-progress-label"><span>{enrollment.progress?.completed || 0}/{enrollment.progress?.total || 0} bài học</span><b>{percent}%</b></div>
       <div className="my-course-progress"><span style={{ width: `${percent}%` }}/></div>
       {enrollment.status === 'cancelled' ? <p className="my-course-next cancelled-note"><Clock3 size={14}/> Đăng ký khóa học để tiếp tục.</p> : enrollment.status === 'completed' ? <p className="my-course-next"><CheckCircle2 size={14}/> Hoàn thành{completeDate ? ` ngày ${new Date(completeDate).toLocaleDateString('vi-VN')}` : ''}</p> : enrollment.nextLesson ? <p className="my-course-next"><Play size={13}/> Bài tiếp theo: <b>{enrollment.nextLesson.title}</b></p> : <p className="my-course-next"><Clock3 size={13}/> Khóa học chưa có bài học</p>}

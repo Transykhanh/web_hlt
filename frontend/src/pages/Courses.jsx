@@ -156,7 +156,7 @@ function Courses() {
                                 <article className="course-card">
                                 <div className="course-thumbnail">
                                     {course.thumbnail ? (
-                                        <img src={course.thumbnail} alt="" loading="lazy" />
+                                        <img src={course.thumbnail} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; }} />
                                     ) : (
                                         <div className="course-thumbnail-placeholder"><BookOpen size={34} aria-hidden="true" /></div>
                                     )}
