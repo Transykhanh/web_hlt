@@ -24,10 +24,10 @@ export default function SiteHeader() {
   const accountCloseTimer = useRef(null);
   const isLoggedIn = Boolean(session);
   const isStudent = session?.role === "student" && !session?.isInstructor;
-  const accountDestination = session?.isInstructor
-    ? { path: "/instructor/dashboard", label: "Quản lý" }
-    : session?.role === "admin"
-      ? { path: "/admin", label: "Quản lý" }
+  const accountDestination = session?.role === "admin"
+    ? { path: "/admin/dashboard", label: "Quản lý" }
+    : session?.isInstructor
+      ? { path: "/instructor/dashboard", label: "Quản lý" }
       : { path: "/profile", label: "Hồ sơ cá nhân" };
   const isCourses = location.pathname === "/courses";
 
