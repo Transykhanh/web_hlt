@@ -9,6 +9,7 @@ const chapterSchema = new mongoose.Schema({
   approvalNote: { type: String, default: '' },
   reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   reviewedAt: { type: Date, default: null },
+  pendingDeletion: { type: Boolean, default: false },
 }, { timestamps: true });
 
 chapterSchema.index({ courseId: 1, order: 1 });

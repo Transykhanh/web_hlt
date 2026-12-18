@@ -111,7 +111,7 @@ function PendingChangeItem({ item, type, onReview }) {
     } finally { setBusy(false); }
   };
   return <article className="admin-change-item">
-    <div className="admin-change-item-title"><span className="admin-change-new">MỚI</span><div><b>{type === 'chapter' ? `Chương mới: ${item.title}` : `Bài học mới: ${item.title}`}</b><small>{type === 'lesson' ? `Chương ${item.chapterTitle || '—'} · ${item.duration || 0} phút` : `${item.lessons?.length || 0} bài học`}</small></div></div>
+    <div className="admin-change-item-title"><span className="admin-change-new">{item.pendingDeletion ? 'XÓA' : 'MỚI'}</span><div><b>{item.pendingDeletion ? (type === 'chapter' ? `Yêu cầu xóa chương: ${item.title}` : `Yêu cầu xóa bài học: ${item.title}`) : type === 'chapter' ? `Chương mới: ${item.title}` : `Bài học mới: ${item.title}`}</b><small>{type === 'lesson' ? `Chương ${item.chapterTitle || '—'} · ${item.duration || 0} phút` : `${item.lessons?.length || 0} bài học`}</small></div></div>
     {item.videoUrl && <a href={item.videoUrl} target="_blank" rel="noreferrer"><ExternalLink size={13}/> Mở video</a>}
     {item.attachments?.length > 0 && <span className="admin-change-attachments">{item.attachments.length} tài liệu đính kèm</span>}
     {item.quiz && <details className="admin-change-quiz"><summary>{item.quiz.title} · {item.quiz.questions?.length || 0} câu hỏi</summary>{item.quiz.questions?.map((question, index) => <p key={question._id}>{index + 1}. {question.content}</p>)}</details>}
@@ -120,16 +120,34 @@ function PendingChangeItem({ item, type, onReview }) {
   </article>;
 }
 
-function PendingChanges({ groups, loading, error, onReview }) {
-  if (loading) return <div className="admin-review-empty">Đang tải thay đổi chờ duyệt…</div>;
+function PendingChanges({ groups, updates, withdrawals, loading, error, onReview, onReviewRequest }) {
+  if (loading) return <div className="admin-review-empty">Đang tải các yêu cầu chờ duyệt…</div>;
   if (error) return <div className="admin-review-error" role="alert">{error}</div>;
-  if (!groups.length) return <div className="admin-review-empty"><CheckCircle2 size={28}/><b>Không có thay đổi chờ duyệt</b><span>Chương và bài học mới trên khóa đã xuất bản sẽ hiển thị tại đây.</span></div>;
-  return <div className="admin-change-groups">{groups.map(({ course, newChapters, newLessons }) => <article className="admin-change-course" key={course._id}>
-    <header><div><span className="admin-change-published">ĐÃ XUẤT BẢN</span><h3>{course.title}</h3><p>Giảng viên: {course.instructorId?.fullName || 'Giảng viên'} · {course.instructorId?.email || ''}</p></div><span className="admin-change-count">{newChapters.length + newLessons.length} mục mới</span></header>
-    <div className="admin-change-items">{newChapters.map((chapter) => <PendingChangeItem key={`chapter-${chapter._id}`} item={chapter} type="chapter" onReview={onReview}/>)}{newLessons.map((lesson) => <PendingChangeItem key={`lesson-${lesson._id}`} item={lesson} type="lesson" onReview={onReview}/>)}</div>
-  </article>)}</div>;
+  const hasItems = groups.length || updates.length || withdrawals.length;
+  if (!hasItems) return <div className="admin-review-empty"><CheckCircle2 size={28}/><b>Không có thay đổi chờ duyệt</b><span>Nội dung mới, cập nhật khóa học và yêu cầu rút khóa sẽ xuất hiện tại đây.</span></div>;
+  return <div className="admin-change-groups">
+    {withdrawals.map((course) => <PendingRequestCard key={`withdraw-${course._id}`} kind="withdrawal" item={course} onReview={onReviewRequest}/>)}
+    {updates.map((course) => <PendingRequestCard key={`update-${course._id}`} kind="course-update" item={course} onReview={onReviewRequest}/>)}
+    {groups.map(({ course, newChapters, newLessons }) => <article className="admin-change-course" key={course._id}>
+      <header><div><span className="admin-change-published">ĐÃ XUẤT BẢN</span><h3>{course.title}</h3><p>Giảng viên: {course.instructorId?.fullName || 'Giảng viên'} · {course.instructorId?.email || ''}</p></div><span className="admin-change-count">{newChapters.length + newLessons.length} yêu cầu</span></header>
+      <div className="admin-change-items">{newChapters.map((chapter) => <PendingChangeItem key={`chapter-${chapter._id}`} item={chapter} type="chapter" onReview={onReview}/>)}{newLessons.map((lesson) => <PendingChangeItem key={`lesson-${lesson._id}`} item={lesson} type="lesson" onReview={onReview}/>)}</div>
+    </article>)}
+  </div>;
 }
 
+function PendingRequestCard({ kind, item, onReview }) {
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const isWithdrawal = kind === 'withdrawal';
+  const changes = item.pendingCourseChanges || {};
+  const review = async (action) => { setBusy(true); try { await onReview(kind, item._id, action, note); } finally { setBusy(false); } };
+  return <article className="admin-change-course">
+    <header><div><span className="admin-change-published">{isWithdrawal ? 'YÊU CẦU RÚT KHÓA' : 'CẬP NHẬT THÔNG TIN KHÓA HỌC'}</span><h3>{item.title}</h3><p>Giảng viên: {item.instructorId?.fullName || 'Giảng viên'} · {item.instructorId?.email || ''}</p></div></header>
+    {!isWithdrawal && <dl className="admin-course-change-fields">{Object.entries(changes).filter(([key]) => key !== 'slug').map(([key, value]) => <div key={key}><dt>{({ title: 'Tiêu đề', description: 'Mô tả', thumbnail: 'Ảnh bìa', categoryId: 'Danh mục', price: 'Giá', level: 'Trình độ', learningOutcomes: 'Kết quả học tập', requirements: 'Yêu cầu đầu vào' })[key] || key}</dt><dd>{Array.isArray(value) ? value.join(', ') : key === 'categoryId' ? String(value) : String(value ?? '')}</dd></div>)}</dl>}
+    {isWithdrawal && <p>Giảng viên gửi yêu cầu ngày {item.withdrawalRequestedAt ? new Date(item.withdrawalRequestedAt).toLocaleString('vi-VN') : ''}. {item.withdrawalRequestNote}</p>}
+    <div className="admin-change-review"><input value={note} onChange={(event) => setNote(event.target.value)} placeholder="Ghi chú (bắt buộc nếu từ chối)"/><button className="approve" disabled={busy} onClick={() => review('approve')}><Check size={14}/> {isWithdrawal ? 'Duyệt rút khóa' : 'Duyệt cập nhật'}</button><button className="reject" disabled={busy || !note.trim()} onClick={() => review('reject')}><X size={14}/> Từ chối</button></div>
+  </article>;
+}
 export default function AdminPendingCourses() {
   const [courses, setCourses] = useState([]);
   const [selected, setSelected] = useState(null);
@@ -143,6 +161,8 @@ export default function AdminPendingCourses() {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('courses');
   const [changeGroups, setChangeGroups] = useState([]);
+  const [courseUpdates, setCourseUpdates] = useState([]);
+  const [withdrawalRequests, setWithdrawalRequests] = useState([]);
   const [changeLoading, setChangeLoading] = useState(false);
   const [changeError, setChangeError] = useState('');
 
@@ -168,7 +188,9 @@ export default function AdminPendingCourses() {
     setChangeError('');
     try {
       const { data } = await api.get('/api/admin/changes/pending');
-      setChangeGroups(data.data || []);
+      setChangeGroups(data.data?.groups || []);
+      setCourseUpdates(data.data?.courseUpdates || []);
+      setWithdrawalRequests(data.data?.withdrawalRequests || []);
     } catch (requestError) {
       setChangeError(requestError.response?.data?.message || 'Không tải được danh sách thay đổi.');
     } finally { setChangeLoading(false); }
@@ -192,6 +214,18 @@ export default function AdminPendingCourses() {
     } finally { setBusy(false); }
   };
 
+  const reviewRequest = async (kind, id, action, reviewNote) => {
+    const endpoint = kind === 'withdrawal' ? 'withdrawals' : 'course-updates';
+    try {
+      await api.post(`/api/admin/${endpoint}/${id}/${action}`, { reviewNote });
+      setNotice(action === 'approve' ? 'Đã duyệt yêu cầu.' : 'Đã từ chối yêu cầu.');
+      await loadChanges();
+      return true;
+    } catch (requestError) {
+      setChangeError(requestError.response?.data?.message || 'Không thể xử lý yêu cầu.');
+      return false;
+    }
+  };
   const pageNumbers = useMemo(() => Array.from({ length: pagination.totalPages }, (_item, index) => index + 1), [pagination.totalPages]);
   const reviewChange = async (type, id, action, reviewNote) => {
     try {
@@ -209,7 +243,7 @@ export default function AdminPendingCourses() {
     {notice && <div className="admin-review-notice" role="status">{notice}<button onClick={() => setNotice('')} aria-label="Đóng"><X size={16}/></button></div>}
     {error && !selected && <div className="admin-review-error" role="alert">{error}<button onClick={load}>Thử lại</button></div>}
     <section className="admin-review-list">
-      <nav className="admin-review-tabs" aria-label="Loại nội dung chờ duyệt"><button className={tab === 'courses' ? 'active' : ''} onClick={() => setTab('courses')}><GraduationCap size={15}/> Khóa học chờ duyệt</button><button className={tab === 'changes' ? 'active' : ''} onClick={() => setTab('changes')}><Layers size={15}/> Thay đổi chờ duyệt{changeGroups.length > 0 && <small>{changeGroups.reduce((sum, group) => sum + group.newChapters.length + group.newLessons.length, 0)}</small>}</button></nav>
+      <nav className="admin-review-tabs" aria-label="Loại nội dung chờ duyệt"><button className={tab === 'courses' ? 'active' : ''} onClick={() => setTab('courses')}><GraduationCap size={15}/> Khóa học chờ duyệt</button><button className={tab === 'changes' ? 'active' : ''} onClick={() => setTab('changes')}><Layers size={15}/> Thay đổi chờ duyệt{changeGroups.reduce((sum, group) => sum + group.newChapters.length + group.newLessons.length, 0) + courseUpdates.length + withdrawalRequests.length > 0 && <small>{changeGroups.reduce((sum, group) => sum + group.newChapters.length + group.newLessons.length, 0) + courseUpdates.length + withdrawalRequests.length}</small>}</button></nav>
       {tab === 'courses' ? <>
       <div className="admin-review-list-head"><div><h2>Hàng đợi xét duyệt</h2><span>{pagination.total} khóa học chờ duyệt</span></div><label className="admin-review-search"><Search size={17}/><input value={keyword} onChange={(event) => { setKeyword(event.target.value); setPage(1); }} placeholder="Tìm tên hoặc slug khóa học"/><kbd>⌕</kbd></label></div>
       {loading ? <div className="admin-review-empty">Đang tải danh sách…</div> : courses.length ? <div className="admin-review-cards">{courses.map((course) => <article className="admin-review-card" key={course._id}>
@@ -217,7 +251,7 @@ export default function AdminPendingCourses() {
         <div className="admin-review-card-content"><div className="admin-review-card-meta"><span>Chờ duyệt</span><small><Clock3 size={13}/> {dateTime(course.submittedAt)}</small></div><h3>{course.title}</h3><p>{course.instructorId?.fullName || 'Giảng viên'} · {course.categoryId?.name || 'Chưa phân loại'}</p><div className="admin-review-card-stats"><span>{course.chapters?.length || 0} chương</span><span>{countLessons(course.chapters)} bài</span><span>{countQuestions(course)} câu quiz</span></div><button onClick={() => { setSelected(course); setNote(''); setError(''); }}>Xem hồ sơ và duyệt</button></div>
       </article>)}</div> : <div className="admin-review-empty"><CheckCircle2 size={30}/><b>{keyword ? 'Không tìm thấy khóa học phù hợp' : 'Không có khóa học chờ duyệt'}</b><span>{keyword ? 'Thử một từ khóa khác.' : 'Khóa học mới gửi sẽ xuất hiện tại đây.'}</span></div>}
       {pagination.totalPages > 1 && <nav className="admin-review-pagination" aria-label="Phân trang">{pageNumbers.map((number) => <button className={page === number ? 'active' : ''} key={number} onClick={() => setPage(number)}>{number}</button>)}</nav>}
-      </> : <PendingChanges groups={changeGroups} loading={changeLoading} error={changeError} onReview={reviewChange}/>}
+      </> : <PendingChanges groups={changeGroups} updates={courseUpdates} withdrawals={withdrawalRequests} loading={changeLoading} error={changeError} onReview={reviewChange} onReviewRequest={reviewRequest}/>}
     </section>
     {selected && <CourseReview course={selected} note={note} setNote={setNote} busy={busy} error={error} review={review} close={() => { if (!busy) setSelected(null); }}/>}
   </div></main>;
