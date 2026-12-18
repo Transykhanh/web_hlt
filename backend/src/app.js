@@ -15,6 +15,8 @@ const UserRoutes = require('./routes/UserRoutes');
 const AdminUserRoutes = require('./routes/AdminUserRoutes');
 const passwordResetRoutes = require('./routes/passwordReset');
 const reviewRoutes = require('./routes/ReviewRoutes');
+const InstructorRequestRoutes = require('./routes/InstructorRequestRoutes');
+const AdminInstructorRequestRoutes = require('./routes/AdminInstructorRequestRoutes');
 
 // Middleware
 app.use(cors());
@@ -24,6 +26,8 @@ app.use('/api', HomeRoutes);
 app.use('/api', CourseRouters);
 app.use('/api/users', UserRoutes);
 app.use('/api/admin/users', AdminUserRoutes);
+app.use('/api/instructor-requests', InstructorRequestRoutes);
+app.use('/api/admin/instructor-requests', AdminInstructorRequestRoutes);
 app.use('/api/upload', UploadRoutes);
 app.use("/auth", AuthRoutes);
 app.use('/api/enrollments', EnrollmentRoutes);

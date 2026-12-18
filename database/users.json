@@ -9,7 +9,7 @@
     "role": "admin",
     "isInstructor": true,
     "status": "active",
-    "avatar": "/images/avatars/user-1.png",
+    "avatar": "https://res.cloudinary.com/tfem3t9i/image/upload/v1797576528/user-1.png",
     "lastLoginAt": {
       "$date": "2026-11-20T03:00:00.000Z"
     },
@@ -29,7 +29,7 @@
     "password": "$2b$10$YtC/v1oJ19gQoD8aAkuI/.qccgBxx7sV2OWXZOM8fR4vfGdlPrcmy",
     "role": "student",
     "status": "active",
-    "avatar": "/images/avatars/user-2.png",
+    "avatar": "https://res.cloudinary.com/tfem3t9i/image/upload/v1797576529/user-2.png",
     "lastLoginAt": {
       "$date": "2026-11-20T03:00:00.000Z"
     },
@@ -49,7 +49,7 @@
     "password": "$2b$10$YtC/v1oJ19gQoD8aAkuI/.qccgBxx7sV2OWXZOM8fR4vfGdlPrcmy",
     "role": "student",
     "status": "active",
-    "avatar": "/images/avatars/user-3.png",
+    "avatar": "https://res.cloudinary.com/tfem3t9i/image/upload/v1797576530/user-3.png",
     "lastLoginAt": {
       "$date": "2026-11-20T03:00:00.000Z"
     },
@@ -69,7 +69,7 @@
     "password": "$2b$10$YtC/v1oJ19gQoD8aAkuI/.qccgBxx7sV2OWXZOM8fR4vfGdlPrcmy",
     "role": "student",
     "status": "active",
-    "avatar": "/images/avatars/user-4.png",
+    "avatar": "https://res.cloudinary.com/tfem3t9i/image/upload/v1797576529/user-4.png",
     "lastLoginAt": {
       "$date": "2026-11-20T03:00:00.000Z"
     },
@@ -89,7 +89,7 @@
     "password": "$2b$10$YtC/v1oJ19gQoD8aAkuI/.qccgBxx7sV2OWXZOM8fR4vfGdlPrcmy",
     "role": "student",
     "status": "locked",
-    "avatar": "/images/avatars/user-5.png",
+    "avatar": "https://res.cloudinary.com/tfem3t9i/image/upload/v1797576530/user-5.png",
     "lastLoginAt": {
       "$date": "2026-11-20T03:00:00.000Z"
     },
@@ -110,7 +110,7 @@
     "role": "student",
     "isInstructor": true,
     "status": "active",
-    "avatar": "/images/avatars/user-6.png",
+    "avatar": "https://res.cloudinary.com/tfem3t9i/image/upload/v1797576531/user-6.png",
     "lastLoginAt": null,
     "createdAt": { "$date": "2026-10-01T03:00:00.000Z" },
     "updatedAt": { "$date": "2026-10-01T03:00:00.000Z" }

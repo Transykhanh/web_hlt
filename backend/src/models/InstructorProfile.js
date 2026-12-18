@@ -8,6 +8,7 @@ const instructorProfileSchema = new mongoose.Schema({
     unique: true,
   },
   bio: { type: String, default: "" },
+  experience: { type: String, default: "" },
   expertise: { type: [String], default: [] },
   socialLinks: {
     website: { type: String, default: "" },

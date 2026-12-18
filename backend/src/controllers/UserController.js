@@ -41,6 +41,10 @@ exports.updateMe = async (req, res) => {
         if (typeof req.body.bio !== "string") return res.status(400).json({ message: "Giới thiệu không hợp lệ." });
         profileFields.bio = req.body.bio.trim();
       }
+      if (Object.prototype.hasOwnProperty.call(req.body, "experience")) {
+        if (typeof req.body.experience !== "string") return res.status(400).json({ message: "Kinh nghiệm không hợp lệ." });
+        profileFields.experience = req.body.experience.trim();
+      }
       if (Object.prototype.hasOwnProperty.call(req.body, "expertise")) {
         if (!Array.isArray(req.body.expertise) || req.body.expertise.some((item) => typeof item !== "string")) {
           return res.status(400).json({ message: "Chuyên môn phải là danh sách chuỗi." });
