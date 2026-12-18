@@ -49,7 +49,7 @@ docker compose up --build -d
 docker compose ps
 ```
 
-Mở lại <http://localhost:5173>. Lệnh trên cập nhật image/container nhưng giữ volume MongoDB hiện tại. Không thêm `-v` vào `docker compose down` nếu cần giữ dữ liệu database. Các file cấu hình local như `backend/.env` không nên đưa lên Git; nếu máy mới chưa có file này, tạo và điền cấu hình cần thiết trước khi chạy Compose.
+Mở lại <http://localhost:5174>. Lệnh trên cập nhật image/container nhưng giữ volume MongoDB hiện tại. Không thêm `-v` vào `docker compose down` nếu cần giữ dữ liệu database. Các file cấu hình local như `backend/.env` không nên đưa lên Git; nếu máy mới chưa có file này, tạo và điền cấu hình cần thiết trước khi chạy Compose.
 
 ## Chạy bằng Docker Compose
 
@@ -67,7 +67,7 @@ Build image và khởi động các service:
 docker compose up --build -d
 ```
 
-Mở frontend tại <http://localhost:5173>. Backend và MongoDB chỉ được expose trong network nội bộ Compose; frontend gọi API qua Nginx proxy cùng origin. Compose chờ MongoDB healthy trước khi khởi động backend. Dữ liệu MongoDB được lưu trong named volume `mongo_data` và vẫn còn sau khi dừng/xóa container.
+Mở frontend tại <http://localhost:5174>. Backend và MongoDB chỉ được expose trong network nội bộ Compose; frontend gọi API qua Nginx proxy cùng origin. Compose chờ MongoDB healthy trước khi khởi động backend. Dữ liệu MongoDB được lưu trong named volume `mongo_data` và vẫn còn sau khi dừng/xóa container.
 
 Các lệnh thường dùng (chạy từ thư mục gốc):
 
@@ -125,11 +125,11 @@ npm install
 npm run dev
 ```
 
-Mở địa chỉ Vite hiển thị trong terminal (thường là <http://localhost:5173>). Nếu thay đổi file `.env`, hãy khởi động lại tiến trình tương ứng.
+Mở địa chỉ Vite hiển thị trong terminal (thường là <http://localhost:5174>). Nếu thay đổi file `.env`, hãy khởi động lại tiến trình tương ứng.
 
 ## API hiện có
 
-Khi chạy Docker, gửi request qua `http://localhost:5173`. Khi chạy backend trực tiếp, dùng `http://localhost:3000`.
+Khi chạy Docker, gửi request qua `http://localhost:5174`. Khi chạy backend trực tiếp, dùng `http://localhost:3000`.
 
 | Method | Endpoint | Mô tả |
 |---|---|---|

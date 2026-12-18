@@ -6,7 +6,7 @@
     "title": "HTML & CSS cơ bản",
     "description": "Học cách xây dựng giao diện trang web đầu tiên với HTML5 và CSS3.",
     "slug": "html-va-css-co-ban",
-    "thumbnail": "https://res.cloudinary.com/tfem3t9i/image/upload/v1797165627/a1.jpg",
+    "thumbnail": "https://res.cloudinary.com/tfem3t9i/image/upload/v1797576624/course-1.jpg",
     "categoryId": {
       "$oid": "a20000000000000000000001"
     },
@@ -47,7 +47,7 @@
     "title": "JavaScript từ cơ bản đến nâng cao",
     "description": "Nắm vững JavaScript hiện đại: biến, hàm, DOM, bất đồng bộ và ES6+.",
     "slug": "javascript-tu-co-ban-den-nang-cao",
-    "thumbnail": "/images/courses/course-2.jpg",
+    "thumbnail": "https://res.cloudinary.com/tfem3t9i/image/upload/v1797576624/course-2.jpg",
     "categoryId": {
       "$oid": "a20000000000000000000001"
     },
@@ -87,7 +87,7 @@
     "title": "Python cho người mới bắt đầu",
     "description": "Làm quen lập trình qua Python: cú pháp, cấu trúc dữ liệu và hàm.",
     "slug": "python-cho-nguoi-moi-bat-dau",
-    "thumbnail": "/images/courses/course-3.jpg",
+    "thumbnail": "https://res.cloudinary.com/tfem3t9i/image/upload/v1797576625/course-3.jpg",
     "categoryId": {
       "$oid": "a20000000000000000000004"
     },
@@ -127,7 +127,7 @@
     "title": "ReactJS thực chiến",
     "description": "Xây dựng ứng dụng web với React, Hooks, React Router và Axios.",
     "slug": "reactjs-thuc-chien",
-    "thumbnail": "/images/courses/course-4.jpg",
+    "thumbnail": "https://res.cloudinary.com/tfem3t9i/image/upload/v1797576626/course-4.jpg",
     "categoryId": {
       "$oid": "a20000000000000000000001"
     },
@@ -167,7 +167,7 @@
     "title": "Node.js & Express: xây dựng REST API",
     "description": "Tạo REST API với Express, JWT, phân quyền và kết nối MongoDB.",
     "slug": "node-js-va-express-xay-dung-rest-api",
-    "thumbnail": "/images/courses/course-5.jpg",
+    "thumbnail": "https://res.cloudinary.com/tfem3t9i/image/upload/v1797576627/course-5.jpg",
     "categoryId": {
       "$oid": "a20000000000000000000002"
     },
@@ -207,7 +207,7 @@
     "title": "MongoDB & Mongoose",
     "description": "Thiết kế dữ liệu NoSQL và truy vấn với MongoDB, Mongoose.",
     "slug": "mongodb-va-mongoose",
-    "thumbnail": "/images/courses/course-6.jpg",
+    "thumbnail": "https://res.cloudinary.com/tfem3t9i/image/upload/v1797576628/course-6.jpg",
     "categoryId": {
       "$oid": "a20000000000000000000003"
     },
