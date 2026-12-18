@@ -1,8 +1,28 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Eye, EyeOff } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, LoaderCircle } from "lucide-react";
 import api from "../services/api";
 import "./Login.css";
+
+const CODE_LINES = [
+    [["tk-cm", "// tiếp tục từ chỗ bạn đã dừng"]],
+    [["tk-kw", "import"], ["", " { hocVien } "], ["tk-kw", "from"], ["tk-str", ' "./ban"'], ["", ";"]],
+    [],
+    [["tk-kw", "const"], ["", " baiTiepTheo = hocVien."], ["tk-fn", "tiepTuc"], ["", "({"]],
+    [["", "  khoaHoc: "], ["tk-str", '"JavaScript cơ bản"'], ["", ","]],
+    [["", "  bai: "], ["tk-str", "12"], ["", ","]],
+    [["", "});"]],
+    [],
+    [["", "baiTiepTheo."], ["tk-fn", "batDau"], ["", "();"]],
+];
+
+function Brand({ className = "" }) {
+    return (
+        <div className={`login-brand ${className}`}>
+            &lt;học_code<span className="slash">/</span>&gt;
+        </div>
+    );
+}
 
 function Login() {
     const navigate = useNavigate();
@@ -31,11 +51,14 @@ function Login() {
                 password: submittedPassword,
             });
 
-            localStorage.setItem("token", response.data.token);
+            const token = response.data.token;
+            localStorage.setItem("token", token);
             window.dispatchEvent(new Event("authchange"));
+            const tokenPayload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
             const redirect = new URLSearchParams(location.search).get("redirect");
             const destination = location.state?.from;
-            navigate(redirect || (destination ? `${destination.pathname}${destination.search || ""}` : "/"), { replace: true });
+            const returnPath = redirect || (destination ? `${destination.pathname}${destination.search || ""}` : "/");
+            navigate(tokenPayload.role === "admin" ? "/admin/dashboard" : returnPath, { replace: true });
         } catch (err) {
             setError(
                 err.response?.data?.message ||
@@ -48,39 +71,60 @@ function Login() {
 
     return (
         <div className="login-page">
-            <aside className="login-aside">
-                <div className="login-brand">
-                    &lt;học_code<span>/</span>&gt;
-                </div>
+            <aside className="login-aside" aria-hidden="true">
+                <Brand />
 
                 <div className="aside-body">
-                    <h2>Mỗi ngày một ít, rồi bạn sẽ viết được code.</h2>
-                    <pre className="code-card">
-                        <code>
-                            <span className="line cm">// hôm nay học gì?</span>
-                            <span className="line">
-                                <span className="kw">const</span> baiHoc ={" "}
-                                <span className="str">"tiếp tục"</span>;
+                    <h2>
+                        Học lập trình bằng cách <em>viết code</em>, mỗi ngày một chút.
+                    </h2>
+
+                    <div className="editor">
+                        <div className="editor-tabs">
+                            <span className="editor-tab active">tiep-tuc.js</span>
+                            <span className="editor-tab">bai-tap.js</span>
+                        </div>
+
+                        <pre className="editor-code">
+                            {CODE_LINES.map((tokens, i) => {
+                                const isLast = i === CODE_LINES.length - 1;
+                                return (
+                                    <span key={i} className={`ln${isLast ? " current" : ""}`}>
+                                        {tokens.map(([cls, text], j) => (
+                                            <span key={j} className={cls || undefined}>
+                                                {text}
+                                            </span>
+                                        ))}
+                                        {isLast && <span className="caret" />}
+                                        {tokens.length === 0 && " "}
+                                    </span>
+                                );
+                            })}
+                        </pre>
+
+                        <div className="editor-status">
+                            <span>
+                                <span className="dot" />
+                                sẵn sàng
                             </span>
-                            <span className="line">console.log(baiHoc);</span>
-                        </code>
-                    </pre>
+                            <span>UTF-8 · JavaScript</span>
+                        </div>
+                    </div>
                 </div>
 
                 <p className="aside-note">
-                    Bài học ngắn, có bài tập, đi theo lộ trình rõ ràng.
+                    Bài học ngắn, có bài tập thực hành, đi theo lộ trình rõ ràng.
                 </p>
             </aside>
 
             <main className="login-main">
                 <form className="login-form" onSubmit={handleLogin}>
-                    <div className="login-brand login-brand-mobile">
-                        &lt;học_code<span>/</span>&gt;
-                    </div>
+                    <Brand className="login-brand-mobile" />
 
                     <div className="login-header">
-                        <h1>Đăng nhập</h1>
-                        <p>Vào học tiếp từ chỗ bạn đã dừng.</p>
+                        <p className="login-eyebrow">$ đăng nhập</p>
+                        <h1>Chào mừng trở lại</h1>
+                        <p>Đăng nhập để học tiếp từ bài bạn đang làm dở.</p>
                     </div>
 
                     <div className="form-group">
@@ -117,16 +161,11 @@ function Login() {
                             <button
                                 type="button"
                                 className="toggle-password"
-                                aria-label={
-                                    showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"
-                                }
+                                aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                                aria-pressed={showPassword}
                                 onClick={() => setShowPassword(!showPassword)}
                             >
-                                {showPassword ? (
-                                    <EyeOff size={18} />
-                                ) : (
-                                    <Eye size={18} />
-                                )}
+                                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                             </button>
                         </div>
                     </div>
@@ -144,18 +183,28 @@ function Login() {
                         <Link to="/forgot-password">Quên mật khẩu?</Link>
                     </div>
 
-                    {error && <p className="login-error">{error}</p>}
+                    {error && (
+                        <p className="login-error" role="alert">
+                            {error}
+                        </p>
+                    )}
 
-                    <button
-                        type="submit"
-                        className="login-button"
-                        disabled={loading}
-                    >
-                        {loading ? "Đang đăng nhập..." : "Đăng nhập"}
+                    <button type="submit" className="login-button" disabled={loading}>
+                        {loading ? (
+                            <>
+                                <LoaderCircle size={18} className="spin" aria-hidden="true" />
+                                Đang đăng nhập...
+                            </>
+                        ) : (
+                            <>
+                                Đăng nhập
+                                <ArrowRight size={18} aria-hidden="true" />
+                            </>
+                        )}
                     </button>
 
                     <div className="login-footer">
-                        Chưa có tài khoản? <Link to="/register">Đăng ký</Link>
+                        Chưa có tài khoản? <Link to="/register">Tạo tài khoản</Link>
                     </div>
                 </form>
             </main>

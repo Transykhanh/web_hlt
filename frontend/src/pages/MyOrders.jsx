@@ -1,139 +1,250 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, BookOpen, CalendarDays, Check, ChevronLeft, ChevronRight, Clock3, CreditCard, Play, QrCode, Receipt, RotateCcw, Search, Wallet, X } from 'lucide-react';
 import api from '../services/api';
 import './MyOrders.css';
 
-const TABS = [
-  { key: 'all', label: 'Tất cả' },
-  { key: 'paid', label: 'Đã thanh toán' },
-  { key: 'pending', label: 'Chờ thanh toán' },
-  { key: 'cancelled', label: 'Đã hủy / hết hạn' },
-];
-const STATUS = {
-  paid: ['Đã thanh toán', 'paid'],
-  pending: ['Chờ thanh toán', 'pending'],
-  expired: ['Đã hết hạn', 'expired'],
-  cancelled: ['Đã hủy', 'cancelled'],
+const ORDERS_ENDPOINT = '/api/orders/me';
+const PAGE_SIZE = 8;
+
+const money = (value) => Number(value) > 0 ? new Intl.NumberFormat('vi-VN').format(value) + ' ₫' : 'Miễn phí';
+const pad = (n) => String(n).padStart(2, '0');
+const formatDateTime = (value) => {
+  if (!value) return '—';
+  const d = new Date(value);
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} · ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
-const money = (value) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(value || 0);
-const dateTime = (value) => value ? new Date(value).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+
+const STATUS = {
+  paid: { label: 'Đã thanh toán', icon: Check },
+  pending: { label: 'Chờ thanh toán', icon: Clock3 },
+  cancelled: { label: 'Đã hủy', icon: X },
+};
+
+const METHODS = {
+  mock_qr: { label: 'QR Code', icon: QrCode },
+  qr: { label: 'QR Code', icon: QrCode },
+  vnpay: { label: 'VNPay', icon: QrCode },
+  momo: { label: 'MoMo', icon: Wallet },
+  bank_transfer: { label: 'Chuyển khoản', icon: CreditCard },
+  card: { label: 'Thẻ', icon: CreditCard },
+  free: { label: 'Miễn phí', icon: Wallet },
+};
+
+const normalizeStatus = (status) => {
+  const value = String(status || '').toLowerCase();
+  if (['paid', 'success', 'completed', 'succeeded'].includes(value)) return 'paid';
+  if (['cancelled', 'canceled', 'failed', 'expired', 'refunded'].includes(value)) return 'cancelled';
+  return 'pending';
+};
+
+const normalizeOrder = (order) => {
+  const course = order.courseId || order.course || order.items?.[0]?.courseId || order.items?.[0] || {};
+  return {
+    id: order._id,
+    code: order.orderCode || order.code || `ORD-${String(order._id).slice(-6).toUpperCase()}`,
+    status: normalizeStatus(order.status),
+    method: order.paymentMethod || order.method || 'mock_qr',
+    amount: order.totalAmount ?? order.amount ?? course.price ?? 0,
+    createdAt: order.createdAt,
+    paidAt: order.paidAt,
+    course: { id: course._id, title: course.title || 'Khóa học', thumbnail: course.thumbnail },
+  };
+};
+
+const TABS = [
+  ['all', 'Tất cả'],
+  ['paid', 'Đã thanh toán'],
+  ['pending', 'Chờ thanh toán'],
+  ['cancelled', 'Đã hủy'],
+];
+
+const PERIODS = [
+  ['all', 'Mọi thời gian'],
+  ['7', '7 ngày qua'],
+  ['30', '30 ngày qua'],
+  ['90', '3 tháng qua'],
+];
+
+const EMPTY_COPY = {
+  all: 'Bạn chưa có đơn hàng nào. Hãy chọn một khóa học để bắt đầu.',
+  paid: 'Chưa có đơn hàng đã thanh toán.',
+  pending: 'Không có đơn hàng nào đang chờ thanh toán.',
+  cancelled: 'Không có đơn hàng nào đã hủy.',
+};
+
+function StatusBadge({ status }) {
+  const { label, icon: Icon } = STATUS[status];
+  return <span className={`order-status ${status}`}><Icon size={13} strokeWidth={2.6} aria-hidden="true"/>{label}</span>;
+}
+
+function MethodBadge({ method }) {
+  const { label, icon: Icon } = METHODS[method] || { label: method, icon: CreditCard };
+  return <span className="order-method"><Icon size={14} aria-hidden="true"/>{label}</span>;
+}
+
+function OrderCard({ order }) {
+  const [open, setOpen] = useState(false);
+  const { course, status } = order;
+  const learnUrl = `/learn/${course.id}`;
+  const courseUrl = `/courses/${course.id}`;
+  const detailId = `order-detail-${order.id}`;
+
+  return <li className="order-card">
+    <div className="order-row">
+      <div className="order-main">
+        <span className="order-thumb">
+          {course.thumbnail ? <img src={course.thumbnail} alt="" onError={(event) => { event.currentTarget.style.display = 'none'; }}/> : <BookOpen size={20} aria-hidden="true"/>}
+        </span>
+        <div className="order-info">
+          <Link className="order-title" to={courseUrl} title={course.title}>{course.title}</Link>
+          <div className="order-meta">
+            <span className="order-code">{order.code}</span>
+            <span className="order-date"><CalendarDays size={13} aria-hidden="true"/>{formatDateTime(order.createdAt)}</span>
+          </div>
+        </div>
+      </div>
+
+      <MethodBadge method={order.method}/>
+
+      <div className="order-amount">
+        <b className={status === 'cancelled' ? 'is-muted' : ''}>{money(order.amount)}</b>
+        <small>Tổng thanh toán</small>
+      </div>
+
+      <div className="order-side">
+        <StatusBadge status={status}/>
+        <div className="order-actions">
+          {status === 'paid' && <Link className="order-btn primary" to={learnUrl}><Play size={14} fill="currentColor" aria-hidden="true"/>Vào học</Link>}
+          {status === 'cancelled' && <Link className="order-btn rebuy" to={courseUrl}><RotateCcw size={14} aria-hidden="true"/>Mua lại</Link>}
+          {status === 'pending' && <Link className="order-btn pay" to={courseUrl}><QrCode size={14} aria-hidden="true"/>Thanh toán</Link>}
+          <button type="button" className="order-link" aria-expanded={open} aria-controls={detailId} onClick={() => setOpen((v) => !v)}>
+            Chi tiết<ChevronRight size={15} aria-hidden="true"/>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    {open && <dl className="order-detail" id={detailId}>
+      <div><dt>Mã đơn</dt><dd>{order.code}</dd></div>
+      <div><dt>Ngày tạo</dt><dd>{formatDateTime(order.createdAt)}</dd></div>
+      <div><dt>Thanh toán lúc</dt><dd>{status === 'paid' ? formatDateTime(order.paidAt || order.createdAt) : '—'}</dd></div>
+      <div><dt>Phương thức</dt><dd>{(METHODS[order.method] || { label: order.method }).label}</dd></div>
+    </dl>}
+  </li>;
+}
+
+function Pagination({ page, totalPages, total, onChange }) {
+  if (totalPages <= 1) return null;
+  const from = (page - 1) * PAGE_SIZE + 1;
+  const to = Math.min(page * PAGE_SIZE, total);
+  return <nav className="orders-pagination" aria-label="Phân trang đơn hàng">
+    <span>Hiển thị {from}–{to} trên {total} đơn</span>
+    <div className="orders-pages">
+      <button type="button" disabled={page === 1} onClick={() => onChange(page - 1)} aria-label="Trang trước"><ChevronLeft size={16}/></button>
+      {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) =>
+        <button key={n} type="button" aria-current={n === page ? 'page' : undefined} onClick={() => onChange(n)}>{n}</button>)}
+      <button type="button" disabled={page === totalPages} onClick={() => onChange(page + 1)} aria-label="Trang sau"><ChevronRight size={16}/></button>
+    </div>
+  </nav>;
+}
 
 export default function MyOrders() {
   const navigate = useNavigate();
-  const [tab, setTab] = useState('all');
   const [orders, setOrders] = useState([]);
-  const [counts, setCounts] = useState({ all: 0, paid: 0, pending: 0, cancelled: 0 });
-  const [detail, setDetail] = useState(null);
+  const [filter, setFilter] = useState('all');
+  const [period, setPeriod] = useState('all');
+  const [keyword, setKeyword] = useState('');
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
-  const [busyId, setBusyId] = useState('');
   const [error, setError] = useState('');
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError('');
+  const load = async () => {
+    setLoading(true); setError('');
     try {
-      const { data } = await api.get('/api/orders/me', { params: { status: tab, limit: 50 } });
-      setOrders(data.data || []);
-      setCounts(data.counts || { all: 0, paid: 0, pending: 0, cancelled: 0 });
-    } catch (err) {
-      if (err.response?.status === 401) {
-        navigate(`/login?redirect=${encodeURIComponent('/my-orders')}`, { replace: true });
-        return;
-      }
-      setError(err.response?.data?.message || 'Không tải được danh sách đơn hàng.');
-    } finally {
-      setLoading(false);
-    }
-  }, [navigate, tab]);
-
-  useEffect(() => { load(); }, [load]);
-
-  const visibleOrders = useMemo(() => orders, [orders]);
-
-  const cancelOrder = async (order) => {
-    if (!window.confirm(`Bạn có chắc muốn hủy đơn ${order.orderCode}?`)) return;
-    setBusyId(order._id);
-    try {
-      await api.post(`/api/orders/${order._id}/cancel`);
-      if (detail?._id === order._id) setDetail(null);
-      await load();
-    } catch (err) {
-      setError(err.response?.data?.message || 'Không thể hủy đơn hàng.');
-    } finally {
-      setBusyId('');
-    }
+      const { data } = await api.get(ORDERS_ENDPOINT);
+      setOrders((data.data || data.orders || []).map(normalizeOrder));
+    } catch (requestError) {
+      if (requestError.response?.status === 401) navigate(`/login?redirect=${encodeURIComponent('/orders')}`, { replace: true });
+      else setError(requestError.response?.data?.message || 'Không thể tải lịch sử đơn hàng.');
+    } finally { setLoading(false); }
   };
 
-  const buyAgain = async (order) => {
-    const courseId = order.courseId?._id;
-    if (!courseId) return setError('Khóa học của đơn hàng này hiện không còn khả dụng.');
-    setBusyId(order._id);
-    setError('');
-    try {
-      const { data } = await api.post('/api/orders', { courseId, paymentMethod: 'stripe' });
-      if (data.data.checkoutUrl) window.location.assign(data.data.checkoutUrl);
-      else navigate(`/checkout/${data.data._id}`);
-    } catch (err) {
-      setError(err.response?.data?.message || 'Không tạo được đơn hàng mới.');
-    } finally {
-      setBusyId('');
-    }
-  };
+  useEffect(() => {
+    if (!localStorage.getItem('token')) { navigate(`/login?redirect=${encodeURIComponent('/orders')}`, { replace: true }); return; }
+    load();
+  }, [navigate]);
 
-  const actions = (order) => <div className="order-actions">
-    {order.status === 'paid' && <>
-      <button className="order-btn primary" onClick={() => navigate(`/learn/${order.courseId?._id}`)} disabled={!order.courseId}>Vào học</button>
-      <button className="order-btn" onClick={() => setDetail(order)}>Chi tiết</button>
-    </>}
-    {order.status === 'pending' && <>
-      <button className="order-btn primary" onClick={() => navigate(`/checkout/${order._id}`)}>Tiếp tục thanh toán</button>
-      <button className="order-btn danger" onClick={() => cancelOrder(order)} disabled={busyId === order._id}>{busyId === order._id ? 'Đang hủy…' : 'Hủy đơn'}</button>
-    </>}
-    {(order.status === 'expired' || order.status === 'cancelled') && <>
-      <button className="order-btn" onClick={() => buyAgain(order)} disabled={busyId === order._id}>{busyId === order._id ? 'Đang tạo…' : 'Mua lại'}</button>
-      <button className="order-btn" onClick={() => setDetail(order)}>Chi tiết</button>
-    </>}
-  </div>;
+  useEffect(() => { setPage(1); }, [filter, period, keyword]);
 
-  return <main className="my-orders-page"><div className="my-orders-shell">
-    <nav className="order-tabs" aria-label="Lọc đơn hàng">
-      {TABS.map((item) => <button key={item.key} type="button" className={`order-tab${tab === item.key ? ' active' : ''}`} aria-current={tab === item.key ? 'page' : undefined} onClick={() => setTab(item.key)}>
-        {item.label}<span className="count">{counts[item.key] ?? 0}</span>
-      </button>)}
-    </nav>
+  const inPeriod = useMemo(() => {
+    if (period === 'all') return orders;
+    const since = Date.now() - Number(period) * 86400000;
+    return orders.filter((o) => new Date(o.createdAt).getTime() >= since);
+  }, [orders, period]);
 
-    {error && <div className="order-error" role="alert"><span>{error}</span><button onClick={load}>Thử lại</button></div>}
-    {loading ? <div className="order-empty">Đang tải đơn hàng…</div> : visibleOrders.length === 0 ? <section className="order-empty">
-      <p>{tab === 'all' ? 'Bạn chưa có đơn hàng nào.' : 'Không có đơn hàng trong trạng thái này.'}</p>
-      {tab === 'all' && <><p>Khám phá các khóa học để bắt đầu học tập.</p><Link className="order-btn primary" to="/courses">Khám phá khóa học</Link></>}
-    </section> : <section className="order-list" aria-label="Danh sách đơn hàng">
-      {visibleOrders.map((order) => {
-        const [label, statusClass] = STATUS[order.status] || [order.status, ''];
-        return <article className="order-row" key={order._id}>
-          <div className="order-row-head"><span className="order-code">{order.orderCode}</span><span className={`order-status ${statusClass}`}>{label}</span></div>
-          <div className="order-course">{order.courseId?.title || 'Khóa học không còn khả dụng'}</div>
-          <div className="order-meta"><span>{money(order.amount)}</span><i>·</i><span>{dateTime(order.createdAt)}</span>{order.status === 'pending' ? <><i>·</i><span>Hết hạn {dateTime(order.expiresAt)}</span></> : order.paymentMethod && <><i>·</i><span>{order.paymentMethod}</span></>}</div>
-          {actions(order)}
-        </article>;
-      })}
-    </section>}
+  const counts = useMemo(() => ({
+    all: inPeriod.length,
+    paid: inPeriod.filter((o) => o.status === 'paid').length,
+    pending: inPeriod.filter((o) => o.status === 'pending').length,
+    cancelled: inPeriod.filter((o) => o.status === 'cancelled').length,
+  }), [inPeriod]);
 
-    {detail && <div className="order-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setDetail(null)}>
-      <section className="order-modal" role="dialog" aria-modal="true" aria-labelledby="order-modal-title">
-        <header><h2 id="order-modal-title">Chi tiết đơn hàng</h2><button type="button" aria-label="Đóng" onClick={() => setDetail(null)}>×</button></header>
-        <dl>
-          <div><dt>Mã đơn</dt><dd>{detail.orderCode}</dd></div>
-          <div><dt>Khóa học</dt><dd>{detail.courseId?.title || 'Không còn khả dụng'}</dd></div>
-          <div><dt>Số tiền</dt><dd>{money(detail.amount)}</dd></div>
-          <div><dt>Phương thức</dt><dd>{detail.paymentMethod || '—'}</dd></div>
-          <div><dt>Trạng thái</dt><dd className={`order-status ${STATUS[detail.status]?.[1]}`}>{STATUS[detail.status]?.[0] || detail.status}</dd></div>
-          <div><dt>Tạo lúc</dt><dd>{dateTime(detail.createdAt)}</dd></div>
-          {detail.status === 'pending' && <div><dt>Hết hạn lúc</dt><dd>{dateTime(detail.expiresAt)}</dd></div>}
-          {detail.payment?.paidAt && <div><dt>Thanh toán lúc</dt><dd>{dateTime(detail.payment.paidAt)}</dd></div>}
-          {detail.payment?.transactionCode && <div><dt>Mã giao dịch</dt><dd>{detail.payment.transactionCode}</dd></div>}
-        </dl>
-        {detail.status === 'pending' && <div className="order-modal-actions"><button className="order-btn primary" onClick={() => navigate(`/checkout/${detail._id}`)}>Tiếp tục thanh toán</button><button className="order-btn danger" onClick={() => cancelOrder(detail)} disabled={busyId === detail._id}>Hủy đơn</button></div>}
-      </section>
-    </div>}
+  const visible = useMemo(() => {
+    const q = keyword.trim().toLocaleLowerCase('vi');
+    return inPeriod
+      .filter((o) => filter === 'all' || o.status === filter)
+      .filter((o) => !q || o.code.toLocaleLowerCase('vi').includes(q) || o.course.title.toLocaleLowerCase('vi').includes(q))
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  }, [inPeriod, filter, keyword]);
+
+  const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  const pageItems = visible.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const isFiltered = keyword.trim() || period !== 'all';
+
+  if (!localStorage.getItem('token')) return null;
+  return <main className="orders-page"><div className="orders-shell">
+    <header className="orders-hero">
+      <div>
+        <span className="orders-eyebrow"><Receipt size={14} aria-hidden="true"/>Lịch sử mua hàng</span>
+        <h1>Đơn hàng của tôi</h1>
+        <p>Theo dõi thanh toán và truy cập nhanh các khóa học bạn đã mua.</p>
+      </div>
+      <Link to="/courses" className="orders-explore">Khám phá khóa học <ArrowRight size={16} aria-hidden="true"/></Link>
+    </header>
+
+    <section className="orders-toolbar" aria-label="Bộ lọc đơn hàng">
+      <div className="orders-tabs" role="tablist" aria-label="Trạng thái đơn hàng">
+        {TABS.map(([key, label]) => <button key={key} type="button" role="tab" aria-selected={filter === key} className={`orders-tab ${filter === key ? 'is-active' : ''}`} onClick={() => setFilter(key)}>
+          {label}<span className={`orders-tab-count ${counts[key] === 0 ? 'is-zero' : ''}`}>{counts[key]}</span>
+        </button>)}
+      </div>
+      <div className="orders-filters">
+        <label className="orders-search">
+          <Search size={16} aria-hidden="true"/>
+          <input value={keyword} onChange={(event) => setKeyword(event.target.value)} placeholder="Mã đơn hoặc tên khóa học" aria-label="Tìm theo mã đơn hoặc tên khóa học"/>
+          {keyword && <button type="button" onClick={() => setKeyword('')} aria-label="Xóa tìm kiếm"><X size={14}/></button>}
+        </label>
+        <label className="orders-period">
+          <CalendarDays size={15} aria-hidden="true"/>
+          <select aria-label="Khoảng thời gian" value={period} onChange={(event) => setPeriod(event.target.value)}>
+            {PERIODS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+      </div>
+    </section>
+
+    {error && <div className="orders-error" role="alert"><span>{error}</span><button type="button" onClick={load}>Thử lại</button></div>}
+
+    {loading ? <div className="orders-list" aria-label="Đang tải đơn hàng">{[1, 2, 3].map((n) => <div className="orders-skeleton" key={n}/>)}</div>
+      : !error && (pageItems.length ? <>
+        <ul className="orders-list">{pageItems.map((order) => <OrderCard key={order.id} order={order}/>)}</ul>
+        <Pagination page={page} totalPages={totalPages} total={visible.length} onChange={setPage}/>
+      </> : <section className="orders-empty">
+        <span className="orders-empty-icon">{isFiltered ? <Search size={28}/> : <Receipt size={28}/>}</span>
+        <h2>{isFiltered ? 'Không tìm thấy đơn hàng phù hợp' : 'Chưa có đơn hàng nào trong mục này'}</h2>
+        <p>{isFiltered ? 'Thử đổi từ khóa tìm kiếm hoặc khoảng thời gian.' : EMPTY_COPY[filter]}</p>
+        <Link to="/courses">Khám phá khóa học <ArrowRight size={15} aria-hidden="true"/></Link>
+      </section>)}
   </div></main>;
 }

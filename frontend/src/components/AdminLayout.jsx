@@ -10,10 +10,7 @@ const navigation = [
   { label: 'Chờ duyệt', to: '/admin/courses/pending', icon: Package, badge: true },
   { label: 'Quản lý tài khoản', to: '/admin/users', icon: Users, adminOnly: true },
   { label: 'Yêu cầu giảng viên', to: '/admin/instructor-requests', icon: GraduationCap, adminOnly: true },
-  { label: 'Giảng viên', to: '/admin/dashboard#instructors', icon: GraduationCap },
-  { label: 'Đơn hàng', to: '/admin/dashboard#orders', icon: Package },
   { label: 'Thanh toán', to: '/admin/dashboard#payments', icon: CreditCard },
-  { label: 'Đánh giá', to: '/admin/dashboard#reviews', icon: MessageSquareText },
 ];
 
 const readRole = () => {
