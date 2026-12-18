@@ -22,6 +22,7 @@ const lessonSchema = new mongoose.Schema({
   approvalNote: { type: String, default: '' },
   reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   reviewedAt: { type: Date, default: null },
+  pendingDeletion: { type: Boolean, default: false },
 }, { timestamps: true });
 
 lessonSchema.index({ courseId: 1, chapterId: 1, order: 1 });

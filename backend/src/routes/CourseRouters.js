@@ -31,11 +31,17 @@ router.post('/instructor/courses/:id/withdraw', authMiddleware, requireInstructo
 router.post('/instructor/courses/:id/chapters', authMiddleware, requireInstructor, instructorController.addChapter);
 router.post('/instructor/courses/:id/lessons', authMiddleware, requireInstructor, instructorController.addLesson);
 router.patch('/instructor/courses/:id/lessons/:lessonId', authMiddleware, requireInstructor, instructorController.updateLesson);
+router.patch('/instructor/courses/:id/content-order', authMiddleware, requireInstructor, instructorController.reorderContent);
+router.delete('/instructor/courses/:id/chapters/:chapterId', authMiddleware, requireInstructor, instructorController.deleteChapter);
+router.delete('/instructor/courses/:id/lessons/:lessonId', authMiddleware, requireInstructor, instructorController.deleteLesson);
+router.post('/instructor/courses/:id/withdraw-request', authMiddleware, requireInstructor, instructorController.requestCourseWithdrawal);
 router.get('/instructor/stats', authMiddleware, requireInstructor, instructorController.getStats);
 
 router.get('/admin/dashboard', authMiddleware, adminMiddleware, adminDashboardController.getDashboard);
 router.get('/admin/changes/pending', authMiddleware, adminMiddleware, instructorController.pendingCourseChanges);
 router.post('/admin/changes/:type/:id/:action', authMiddleware, adminMiddleware, instructorController.reviewCourseChange);
+router.post('/admin/course-updates/:id/:action', authMiddleware, adminMiddleware, instructorController.reviewCourseUpdate);
+router.post('/admin/withdrawals/:id/:action', authMiddleware, adminMiddleware, instructorController.reviewCourseWithdrawal);
 router.use('/admin/courses', authMiddleware, adminMiddleware);
 router.get('/admin/courses/pending', authMiddleware, adminMiddleware, instructorController.pendingCourses);
 router.post('/admin/courses/:id/:action', authMiddleware, adminMiddleware, instructorController.reviewCourse);
