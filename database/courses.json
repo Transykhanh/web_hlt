@@ -14,7 +14,7 @@
     "level": "beginner",
     "status": "published",
     "instructorId": {
-      "$oid": "a10000000000000000000001"
+      "$oid": "a10000000000000000000006"
     },
     "duration": "10 giờ",
     "isDeleted": false,
@@ -55,7 +55,7 @@
     "level": "intermediate",
     "status": "published",
     "instructorId": {
-      "$oid": "a10000000000000000000001"
+      "$oid": "a10000000000000000000006"
     },
     "duration": "24 giờ",
     "isDeleted": false,
@@ -95,7 +95,7 @@
     "level": "beginner",
     "status": "published",
     "instructorId": {
-      "$oid": "a10000000000000000000001"
+      "$oid": "a10000000000000000000007"
     },
     "duration": "12 giờ",
     "isDeleted": false,
@@ -175,7 +175,7 @@
     "level": "intermediate",
     "status": "published",
     "instructorId": {
-      "$oid": "a10000000000000000000001"
+      "$oid": "a10000000000000000000007"
     },
     "duration": "22 giờ",
     "isDeleted": false,
@@ -215,7 +215,7 @@
     "level": "beginner",
     "status": "draft",
     "instructorId": {
-      "$oid": "a10000000000000000000001"
+      "$oid": "a10000000000000000000007"
     },
     "duration": "14 giờ",
     "isDeleted": false,
