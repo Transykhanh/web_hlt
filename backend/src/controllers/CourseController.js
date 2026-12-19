@@ -166,6 +166,10 @@ exports.getCourseById = async (req, res) => {
       }
     }
 
+    const instructorProfile = course.instructorId
+      ? (await getProfilesByUserIds([course.instructorId._id]))[course.instructorId._id.toString()]
+      : null;
+
     return res.json({
       data: {
         ...course,
@@ -174,7 +178,8 @@ exports.getCourseById = async (req, res) => {
               _id: course.instructorId._id,
               fullName: course.instructorId.fullName,
               email: course.instructorId.email,
-              avatar: course.instructorId.avatar,
+              avatar: course.instructorId.avatar || instructorProfile?.avatar || '',
+              bio: instructorProfile?.bio || '',
               isInstructor: course.instructorId.isInstructor,
             }
           : null,

@@ -83,5 +83,39 @@
     "createdAt": {
       "$date": "2026-11-14T09:00:00.000Z"
     }
+  },
+  {
+    "_id": {
+      "$oid": "ad0000000000000000000006"
+    },
+    "userId": {
+      "$oid": "a10000000000000000000002"
+    },
+    "courseId": {
+      "$oid": "a30000000000000000000005"
+    },
+    "rating": 4,
+    "comment": "Hướng dẫn xây dựng REST API rõ ràng và thực tế.",
+    "status": "visible",
+    "createdAt": {
+      "$date": "2026-11-18T09:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "ad0000000000000000000007"
+    },
+    "userId": {
+      "$oid": "a10000000000000000000003"
+    },
+    "courseId": {
+      "$oid": "a30000000000000000000006"
+    },
+    "rating": 5,
+    "comment": "Giới thiệu MongoDB và Mongoose dễ hiểu.",
+    "status": "visible",
+    "createdAt": {
+      "$date": "2026-11-19T09:00:00.000Z"
+    }
   }
 ]

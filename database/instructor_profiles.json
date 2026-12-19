@@ -9,9 +9,9 @@
       "linkedin": "",
       "github": ""
     },
-    "totalStudents": 5,
-    "totalCourses": 5,
-    "averageRating": 4.6,
+    "totalStudents": 0,
+    "totalCourses": 0,
+    "averageRating": 0,
     "createdAt": { "$date": "2026-10-01T03:00:00.000Z" },
     "updatedAt": { "$date": "2026-11-20T03:00:00.000Z" }
   },
@@ -25,9 +25,25 @@
       "linkedin": "",
       "github": ""
     },
-    "totalStudents": 1,
-    "totalCourses": 1,
-    "averageRating": 4.8,
+    "totalStudents": 5,
+    "totalCourses": 3,
+    "averageRating": 4.5,
+    "createdAt": { "$date": "2026-10-01T03:00:00.000Z" },
+    "updatedAt": { "$date": "2026-11-20T03:00:00.000Z" }
+  },
+  {
+    "_id": { "$oid": "a10000000000000000000007" },
+    "userId": { "$oid": "a10000000000000000000007" },
+    "bio": "Giảng viên Backend, tập trung vào Python, Node.js và MongoDB.",
+    "expertise": ["Python", "Node.js", "MongoDB", "Express"],
+    "socialLinks": {
+      "website": "",
+      "linkedin": "",
+      "github": ""
+    },
+    "totalStudents": 2,
+    "totalCourses": 3,
+    "averageRating": 4.7,
     "createdAt": { "$date": "2026-10-01T03:00:00.000Z" },
     "updatedAt": { "$date": "2026-11-20T03:00:00.000Z" }
   }

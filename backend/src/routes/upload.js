@@ -83,7 +83,10 @@ router.post('/lesson-material', authMiddleware, (req, res, next) => {
       stream.end(req.file.buffer);
     });
     const filename = req.file.originalname.replace(/[\\/]/g, '_').replace(/[^\w.-]/g, '_');
-    const downloadUrl = result.secure_url.replace('/raw/upload/', `/raw/upload/fl_attachment:${filename}/`);
+    // Cloudinary appends a raw file's original extension to the downloaded filename.
+    // Including the extension in fl_attachment is parsed as a format flag.
+    const downloadName = filename.replace(/\.[^.]+$/, '') || 'tai-lieu';
+    const downloadUrl = result.secure_url.replace('/raw/upload/', `/raw/upload/fl_attachment:${downloadName}/`);
     return res.json({ name: req.file.originalname, url: downloadUrl, downloadUrl, publicId: result.public_id, bytes: result.bytes });
   } catch (error) {
     console.error('Cloudinary document upload failed:', error.message, error.http_code || error.name);

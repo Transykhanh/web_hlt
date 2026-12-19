@@ -14,9 +14,11 @@ const getVideoEmbed = (url = '') => {
 };
 const attachmentDownloadUrl = (attachment) => {
   const url = attachment.downloadUrl || attachment.url || '';
-  if (!url.includes('/raw/upload/') || url.includes('/fl_attachment:')) return url;
+  if (!url.includes('/raw/upload/')) return url;
   const filename = (attachment.name || 'tai-lieu.pdf').split(/[\\/]/).pop().replace(/[^\w.-]/g, '_');
-  return url.replace('/raw/upload/', `/raw/upload/fl_attachment:${filename}/`);
+  const downloadName = filename.replace(/\.[^.]+$/, '') || 'tai-lieu';
+  const baseUrl = url.replace(/\/fl_attachment:[^/]+(?=\/)/, '');
+  return baseUrl.replace('/raw/upload/', `/raw/upload/fl_attachment:${downloadName}/`);
 };
 
 export default function Learn() {
@@ -152,7 +154,7 @@ export default function Learn() {
           {lesson.videoUrl && <section className="learn-video-wrap">{embedUrl ? <iframe src={embedUrl} title={`Video: ${lesson.title}`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen/> : <video controls src={lesson.videoUrl}>Trình duyệt không hỗ trợ phát video.</video>}</section>}
           <article className="learn-lesson-content"><h3><BookOpen size={19}/> Nội dung bài học</h3>{lesson.content ? <div className="learn-prose">{lesson.content.split(/\n{2,}/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div> : <p className="learn-muted">Bài học chưa có nội dung văn bản.</p>}
             {lesson.codeExample && <section className="learn-code-section"><h3><Code2 size={18}/> Ví dụ code</h3><div className="learn-code"><button onClick={copyCode}><Clipboard size={14}/>{copied ? 'Đã sao chép' : 'Sao chép'}</button><pre><code>{lesson.codeExample}</code></pre></div></section>}
-            {lesson.attachments?.length > 0 && <section className="learn-attachments"><h3><Download size={18}/> Tài liệu đính kèm</h3>{lesson.attachments.map((attachment, index) => <a key={`${attachment.url}-${index}`} href={attachmentDownloadUrl(attachment)}><span>{attachment.name || `Tài liệu ${index + 1}`}</span><Download size={15}/></a>)}</section>}
+            {lesson.attachments?.length > 0 && <section className="learn-attachments"><h3><Download size={18}/> Tài liệu đính kèm</h3>{lesson.attachments.map((attachment, index) => <a key={`${attachment.url}-${index}`} href={attachmentDownloadUrl(attachment)} download={attachment.name || true}><span>{attachment.name || `Tài liệu ${index + 1}`}</span><Download size={15}/></a>)}</section>}
             {lesson.quiz && <section className="learn-quiz-card"><div><Trophy size={19}/><div><b>{lesson.quiz.title}</b><p>{lesson.quiz.description || 'Bài kiểm tra kiến thức sau bài học.'}</p><small>{lesson.quiz.timeLimit ? `${lesson.quiz.timeLimit} phút · ` : ''}Điểm đạt {lesson.quiz.passScore}% · Tối đa {lesson.quiz.maxAttempts} lần{lesson.quiz.myResult ? ` · Lượt gần nhất: ${lesson.quiz.myResult.score}%` : ''}</small></div></div><Link to={`/learn/${courseId}/quiz/${lesson.quiz._id}`} className="learn-quiz-start">{lesson.quiz.myResult?.passed ? 'Xem kết quả' : 'Làm bài kiểm tra'}</Link></section>}
           </article>
           <footer className="learn-lesson-nav"><button className="learn-prev-button" disabled={currentIndex <= 0} onClick={() => lessons[currentIndex - 1] && selectLesson(lessons[currentIndex - 1])}><ArrowLeft size={16}/> Bài trước</button><div>{!currentDone && <button className="learn-complete-button" disabled={busy} onClick={markComplete}>{busy ? 'Đang lưu…' : <><Check size={16}/> Đánh dấu hoàn thành</>}</button>}{nextLesson && <button className="learn-next-button" disabled={!currentDone} title={!currentDone ? 'Hoàn thành bài hiện tại để mở bài tiếp theo' : ''} onClick={() => selectLesson(nextLesson)}>Bài tiếp theo <ArrowRight size={16}/></button>}{!nextLesson && currentDone && <span className="learn-course-finished"><Trophy size={17}/> Bạn đã hoàn thành khóa học!</span>}</div></footer>

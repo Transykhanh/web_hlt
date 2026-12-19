@@ -28,15 +28,6 @@
     }
   },
   {
-    "collection": "orders",
-    "index": {
-      "qrToken": 1
-    },
-    "options": {
-      "unique": true
-    }
-  },
-  {
     "collection": "payments",
     "index": {
       "transactionCode": 1

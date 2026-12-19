@@ -42,6 +42,14 @@ const stars = (rating) => {
     return result;
 };
 
+function InstructorAvatar({ src, name }) {
+    const [failed, setFailed] = useState(false);
+    const initial = name?.trim()?.charAt(0)?.toUpperCase() || "G";
+    return src && !failed
+        ? <img src={src} alt={name || "Giảng viên"} className="course-detail-instructor-avatar" onError={() => setFailed(true)} />
+        : <div className="course-detail-instructor-avatar course-detail-instructor-avatar-default" aria-label={name || "Giảng viên"}>{initial}</div>;
+}
+
 function CourseDetail() {
     const { id } = useParams();
     const navigate = useNavigate();
@@ -282,7 +290,7 @@ function CourseDetail() {
               </main>
               <aside className="course-detail-sidebar">
                 <section className="course-detail-sidebar-card course-detail-purchase"><span className="course-detail-price">{formatPrice(course.price)}</span><EnrollButton course={course}/><div className="course-detail-purchase-note"><BookOpen size={15}/> Truy cập nội dung khóa học sau khi đăng ký</div></section>
-                <section className="course-detail-sidebar-card"><h3>Giảng viên</h3><div className="course-detail-instructor">{course.instructor?.avatar ? <img src={course.instructor.avatar} alt={course.instructor?.fullName || "Giảng viên"} className="course-detail-instructor-avatar"/> : <div className="course-detail-instructor-avatar course-detail-instructor-avatar-default">{course.instructor?.fullName?.charAt(0) || "G"}</div>}<div className="course-detail-instructor-info"><h4 className="course-detail-instructor-name">{course.instructor?.fullName || "Giảng viên"}</h4><span className="course-detail-instructor-title">{course.instructor?.isInstructor ? "Giảng viên" : "Tác giả khóa học"}</span></div></div>{course.instructor?.bio && <p className="course-detail-instructor-bio">{course.instructor.bio}</p>}</section>
+                <section className="course-detail-sidebar-card"><h3>Giảng viên</h3><div className="course-detail-instructor"><InstructorAvatar key={course.instructor?.avatar || course.instructor?.fullName} src={course.instructor?.avatar} name={course.instructor?.fullName}/><div className="course-detail-instructor-info"><h4 className="course-detail-instructor-name">{course.instructor?.fullName || "Giảng viên"}</h4><span className="course-detail-instructor-title">{course.instructor?.isInstructor ? "Giảng viên" : "Tác giả khóa học"}</span></div></div>{course.instructor?.bio && <p className="course-detail-instructor-bio">{course.instructor.bio}</p>}</section>
                 <section className="course-detail-sidebar-card course-detail-facts"><h3>Thông tin khóa học</h3><div><span>Trình độ</span><b>{levelLabels[course.level] || "Mọi trình độ"}</b></div><div><span>Thời lượng</span><b>{course.duration || "Chưa cập nhật"}</b></div><div><span>Bài học</span><b>{totalLessons}</b></div><div><span>Chương</span><b>{course.chapters?.length || 0}</b></div><div><span>Học viên</span><b>{course.studentCount || 0}</b></div></section>
               </aside>
             </div>

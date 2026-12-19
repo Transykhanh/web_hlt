@@ -114,5 +114,20 @@
     "lastLoginAt": null,
     "createdAt": { "$date": "2026-10-01T03:00:00.000Z" },
     "updatedAt": { "$date": "2026-10-01T03:00:00.000Z" }
+  },
+  {
+    "_id": {
+      "$oid": "a10000000000000000000007"
+    },
+    "fullName": "Trần Minh Khoa",
+    "email": "khoa.tran@codelearn.vn",
+    "password": "$2b$10$YtC/v1oJ19gQoD8aAkuI/.qccgBxx7sV2OWXZOM8fR4vfGdlPrcmy",
+    "role": "student",
+    "isInstructor": true,
+    "status": "active",
+    "avatar": "https://res.cloudinary.com/tfem3t9i/image/upload/v1797576532/user-7.png",
+    "lastLoginAt": null,
+    "createdAt": { "$date": "2026-10-01T03:00:00.000Z" },
+    "updatedAt": { "$date": "2026-10-01T03:00:00.000Z" }
   }
 ]
